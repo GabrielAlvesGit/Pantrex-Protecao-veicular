@@ -4,12 +4,14 @@ import { ESTADOS, lerReais, limparCelular, limparPlaca } from "@/lib/formato";
 
 const texto = z.string().trim();
 const vazioViraNulo = (v: string) => v || null;
+/** O modelo do ano que vem já é vendido neste ano */
+const anoMaximo = () => new Date().getFullYear() + 1;
 
 /** RF03. E-mail, placa e ano são opcionais: no primeiro contato, o vendedor pode ainda não ter. */
 export const regraDaNegociacao = z.object({
   id: texto.transform(vazioViraNulo).pipe(z.uuid().nullable()),
   cliente_nome: texto.min(2, "Digite o nome do cliente.").max(120, "Use até 120 letras."),
-  cliente_celular: texto.transform(limparCelular).refine((n) => /^\d{10,11}$/.test(n), "Digite o celular com DDD, como (11) 91234-5678."),
+  cliente_celular: texto.transform(limparCelular).refine((n) => /^[1-9]{2}(9\d{8}|[2-9]\d{7})$/.test(n), "Digite o celular com DDD, como (11) 91234-5678."),
   cliente_email: texto.transform(vazioViraNulo).pipe(z.email("Confira o e-mail: falta alguma parte.").nullable()),
   placa: texto
     .transform(limparPlaca)
@@ -19,7 +21,10 @@ export const regraDaNegociacao = z.object({
   marca: texto.min(1, "Escolha a marca.").max(80),
   modelo: texto.min(1, "Escolha o modelo.").max(160),
   ano_modelo: texto
-    .refine((a) => a === "" || (/^\d{4}$/.test(a) && Number(a) >= 1900 && Number(a) <= new Date().getFullYear() + 1), "Digite o ano com 4 números.")
+    .refine((a) => a === "" || /^\d{4}$/.test(a), "Digite o ano com 4 números.")
+    .refine((a) => !/^\d{4}$/.test(a) || (Number(a) >= 1900 && Number(a) <= anoMaximo()), {
+      error: () => `Digite um ano entre 1900 e ${anoMaximo()}.`,
+    })
     .transform((a) => (a ? Number(a) : null)),
   valor_fipe_centavos: texto.transform((v, ctx) => {
     const centavos = lerReais(v);

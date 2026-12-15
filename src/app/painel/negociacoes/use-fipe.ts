@@ -11,7 +11,7 @@ const guardados = new Map<string, unknown>();
 export async function buscarNaFipe<T>(caminho: string): Promise<T | null> {
   if (guardados.has(caminho)) return guardados.get(caminho) as T;
   try {
-    const r = await fetch(`/api/fipe/${caminho}`);
+    const r = await fetch(`/api/fipe/${caminho}`, { signal: AbortSignal.timeout(10_000) });
     if (!r.ok) return null;
     const corpo = await r.json();
     guardados.set(caminho, corpo);

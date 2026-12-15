@@ -51,7 +51,10 @@ export function CartaoDaCotacao({ cotacao: c, negociacao, atual }: { cotacao: Co
           </p>
           <div className="mt-6">
             {vencida ? (
-              <BotaoLink href={`/painel/negociacoes/${negociacao.id}/cotar`}>Cotar de novo</BotaoLink>
+              <div className="flex flex-wrap gap-3">
+                <BotaoLink href={`/painel/negociacoes/${negociacao.id}/cotar`}>Cotar de novo</BotaoLink>
+                <BotaoLink estilo="secundario" href={linkDaProposta(c.token)} target="_blank">Ver proposta</BotaoLink>
+              </div>
             ) : (
               <EnviarProposta
                 cotacao={c.id}

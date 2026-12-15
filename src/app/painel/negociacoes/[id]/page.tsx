@@ -7,7 +7,7 @@ import { BotaoLink } from "@/components/ui/botao";
 import { ETAPAS, TIPOS_DE_VEICULO, type Etapa } from "@/domain/negociacao";
 import { lerCotacoesDaNegociacao, lerEventos, lerNegociacao, type Evento } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
-import { celularBr, dataHoraBr, ESTADOS, linkDoWhatsapp, numeroDaCotacao, reais } from "@/lib/formato";
+import { celularBr, dataBr, dataHoraBr, ESTADOS, hojeEmSaoPaulo, linkDoWhatsapp, numeroDaCotacao, reais } from "@/lib/formato";
 import { mover } from "../acoes";
 import { CartaoDaCotacao } from "./cartao-da-cotacao";
 
@@ -52,7 +52,11 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
       {negociacao.etapa === "perdida" && <Aviso tom="perigo" titulo="Venda perdida" className="mb-8">{negociacao.motivo_perda}</Aviso>}
       {nova && (
         <Aviso tom="sucesso" titulo={`Cotação ${numeroDaCotacao(nova.numero)} gerada`} className="mb-8">
-          {nova.status === "ok" ? "Agora é só mandar a proposta para o cliente." : "O contato ficou registrado, com o motivo de não haver plano."}
+          {nova.status !== "ok"
+            ? "O contato ficou registrado, com o motivo de não haver plano."
+            : nova.valida_ate && nova.valida_ate < hojeEmSaoPaulo()
+              ? `Pela data escolhida, ela venceu em ${dataBr(nova.valida_ate)}. Para mandar ao cliente, cote com a data de hoje.`
+              : "Agora é só mandar a proposta para o cliente."}
         </Aviso>
       )}
 

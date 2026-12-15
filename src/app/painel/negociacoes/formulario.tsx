@@ -74,7 +74,12 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
     setAnoFipe(codigo);
     if (!codigo || !marcaFipe || !modeloFipe) return;
     const achado = await buscarNaFipe<ValorDaFipe>(`${raiz}/${marcaFipe.code}/models/${modeloFipe.code}/years/${codigo}`);
-    if (!achado) return desistirDaFipe();
+    if (!achado) {
+      // O código é "2020-5": o ano e o combustível. 32000 é zero km, sem ano
+      const escolhido = codigo.split("-")[0]!;
+      if (escolhido !== "32000") setAno(escolhido);
+      return desistirDaFipe();
+    }
     setMarca(achado.marca);
     setModelo(achado.modelo);
     setAno(String(achado.ano_modelo));
