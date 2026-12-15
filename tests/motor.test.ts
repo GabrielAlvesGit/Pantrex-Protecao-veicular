@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { dataValida, dividirArredondando, normalizar, somarDias } from "@/domain/motor/basico";
 import { cotar } from "@/domain/motor/cotar";
 import { paraConferencia } from "@/domain/motor/conferencia";
-import type { Configuracao, EntradaDaCotacao, MarcaDaLista, ResultadoOk } from "@/domain/tipos";
+import type { Configuracao, EntradaDaCotacao, MarcaDaLista, ResultadoOk, TabelaDePrecos } from "@/domain/tipos";
 import { type Caso, casosDaAmostra, casosOficiais, dados, veiculos } from "./apoio";
 
 const divergentes = (casos: Caso[]) =>
@@ -106,21 +106,21 @@ describe("regras com configuração montada à mão", () => {
     ],
   });
 
-  function tabela(id: string, de: string, ate: string | null, mensalidade: number) {
+  function tabela(id: string, de: string, ate: string | null, mensalidade: number): TabelaDePrecos {
     return {
       id, regional: "a", nome: id, vigente_de: de, vigente_ate: ate, adesao_padrao_centavos: 24_999, lista_de_veiculos: "l",
       faixas: [
         {
           categoria: "carro", fipe_de_centavos: 0, fipe_ate_centavos: 1000, adesao_centavos: 0, cobra_rastreador: true,
-          participacao: { tipo: "fixa" as const, centavos: 5 }, mensalidades: { p: mensalidade, "so-b": 50 },
+          participacao: { tipo: "fixa", centavos: 5 }, mensalidades: { p: mensalidade, "so-b": 50 },
         },
         {
           categoria: "carro", fipe_de_centavos: 2001, fipe_ate_centavos: 3000, adesao_centavos: null, cobra_rastreador: false,
-          participacao: { tipo: "percentual" as const, bps: 700 }, mensalidades: {},
+          participacao: { tipo: "percentual", bps: 700 }, mensalidades: {},
         },
         {
           categoria: "importado", fipe_de_centavos: 0, fipe_ate_centavos: 3000, adesao_centavos: null, cobra_rastreador: false,
-          participacao: { tipo: "percentual" as const, bps: 700 }, mensalidades: { p: 900 },
+          participacao: { tipo: "percentual", bps: 700 }, mensalidades: { p: 900 },
         },
       ],
     };
