@@ -124,15 +124,15 @@ function acharTabela(
   if ("status" in regional) return regional;
   if (!base.regionais.includes(regional.id)) return erro("regional_fora_da_base");
 
-  const tabela = config.tabelas
-    .filter(
-      (t) =>
-        t.regional === regional.id &&
-        t.vigente_de <= entrada.data &&
-        (!t.vigente_ate || entrada.data <= t.vigente_ate),
-    )
-    .sort((a, b) => b.vigente_de.localeCompare(a.vigente_de))[0];
+  const tabela = tabelaEmVigor(config.tabelas, regional.id, entrada.data);
   return tabela ? { regional, tabela } : erro("sem_tabela_vigente");
+}
+
+/** R4: entre as que valem no dia, a que começou por último. */
+export function tabelaEmVigor(tabelas: TabelaDePrecos[], regional: string, data: string): TabelaDePrecos | undefined {
+  return tabelas
+    .filter((t) => t.regional === regional && t.vigente_de <= data && (!t.vigente_ate || data <= t.vigente_ate))
+    .sort((a, b) => b.vigente_de.localeCompare(a.vigente_de))[0];
 }
 
 function acharRegional(uf: string | null | undefined, base: Base, regionais: Regional[]): Regional | ResultadoComErro {
