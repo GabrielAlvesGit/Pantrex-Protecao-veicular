@@ -44,7 +44,7 @@ export default async function Proposta({ params }: PageProps<"/p/[token]">) {
   return (
     <div className="bg-areia pb-24 md:py-12 print:bg-transparent print:p-0">
       <MarcarVisualizacao token={token} />
-      <main className="mx-auto max-w-4xl overflow-hidden bg-papel md:rounded-cartao md:border md:border-linha print:max-w-none print:rounded-none print:border-0">
+      <main className="mx-auto max-w-4xl overflow-clip bg-papel md:rounded-cartao md:border md:border-linha print:max-w-none print:rounded-none print:border-0">
         <header className="amanhecer-faixa px-6 pt-8 pb-12 text-white md:px-12 md:pt-10 md:pb-14">
           <div className="flex items-start justify-between gap-6">
             <Image src="/marca/logo-claro.svg" alt="Pantrex Proteção Veicular" width={154} height={36} priority unoptimized />

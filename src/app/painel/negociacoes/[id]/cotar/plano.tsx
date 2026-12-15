@@ -31,7 +31,7 @@ export function CartaoDoPlano({
   return (
     <article
       data-escolhido={escolhido || undefined}
-      className="suave relative flex flex-col overflow-hidden rounded-cartao border-2 border-linha bg-papel data-escolhido:border-indigo-forte"
+      className="suave relative flex flex-col overflow-clip rounded-cartao border-2 border-linha bg-papel data-escolhido:border-indigo-forte"
     >
       <label className="group/escolha relative block cursor-pointer p-6 has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-sol">
         {/* O anel do sol marca o plano escolhido */}
