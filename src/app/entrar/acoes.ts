@@ -11,8 +11,13 @@ const regra = z.object({
   volta: z.string().optional(),
 });
 
-/** Só volta para dentro do painel: nunca para outro site. */
-const destinoSeguro = (volta = "") => (/^\/painel(?:[/?][^\\]*)?$/.test(volta) ? volta : "/painel");
+/** Só volta para dentro do painel: nunca para outro site. Confere o endereço já normalizado, sem ".." nem "//". */
+function destinoSeguro(volta = ""): string {
+  const interno = "http://pantrex.invalid";
+  if (!URL.canParse(volta, interno)) return "/painel";
+  const { origin, pathname, search } = new URL(volta, interno);
+  return origin === interno && /^\/painel(\/[\w-]+)*$/.test(pathname) ? pathname + search : "/painel";
+}
 
 export async function entrar(_: Retorno, formulario: FormData): Promise<Retorno> {
   const { dados, erros } = validar(regra, Object.fromEntries(formulario));

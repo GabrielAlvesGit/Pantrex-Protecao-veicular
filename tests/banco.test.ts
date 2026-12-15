@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
+import { calcularCotacao, gerarCotacao, montarEntrada, resumoDosPrecos, type FontesDePreco } from "@/application/cotacao";
 import { normalizar } from "@/domain/motor/basico";
 import { cotar } from "@/domain/motor/cotar";
 import { paraConferencia } from "@/domain/motor/conferencia";
+import type { Ajustes, Negociacao } from "@/domain/negociacao";
 import type { Configuracao, MarcaDaLista } from "@/domain/tipos";
 import { carregarAmbiente, clienteDoServidor, clientePublico, variavel } from "../scripts/ambiente";
 import { casosDaAmostra, casosOficiais } from "./apoio";
@@ -29,8 +31,8 @@ describe.runIf(temAcesso)("banco", { timeout: 60_000 }, () => {
     if (error) throw new Error(error.message);
     return { c, id: data.user.id };
   };
-  const pedido = (chave = randomUUID()) => ({
-    token: randomUUID().replaceAll("-", ""), chave, negociacao_id: negociacao, criado_por: vendedorId,
+  const pedido = () => ({
+    token: randomUUID().replaceAll("-", ""), chave: randomUUID(), negociacao_id: negociacao, criado_por: vendedorId,
     status: "ok", data: "2026-12-14", valida_ate: "2026-12-21", mensalidade_centavos: 1, retrato: { teste: true },
   });
 
@@ -49,12 +51,42 @@ describe.runIf(temAcesso)("banco", { timeout: 60_000 }, () => {
     const { data: existente } = await vendedor.from("negociacoes").select("id").eq("cliente_nome", nome).limit(1);
     negociacao = existente?.[0]?.id ?? (
       await vendedor.rpc("salvar_negociacao", {
-        p: { cliente_nome: nome, cliente_celular: "11900000009", tipo: "carro", marca: "Fiat", modelo: "Uno", valor_fipe_centavos: 100, uf: "SP" },
+        p: { cliente_nome: nome, cliente_celular: "11900000009", tipo: "carro", marca: "Fiat", modelo: "UNO ATTRACTIVE 1.0 Fire Flex 8V 5p", ano_modelo: 2020, valor_fipe_centavos: 4500000, uf: "SP" },
       })
     ).data;
-    const { data } = await servidor.rpc("gravar_cotacao", { p: pedido("00000000-0000-4000-8000-000000000001") });
-    cotacao = data[0];
+    cotacao = await gerar();
   });
+
+  /** O caminho de verdade, com a chave sempre igual: rodar de novo devolve a mesma cotação */
+  const gerar = async () => {
+    const fontes: FontesDePreco = {
+      lerConfiguracao: async () => (await vendedor.rpc("ler_configuracao")).data,
+      lerVeiculosDaMarca: async (m) =>
+        (await vendedor.from("veiculo_marcas").select("lista, categoria:categoria_id, marca, ano_minimo, familias, versoes").eq("marca_normalizada", normalizar(m))).data as MarcaDaLista[],
+    };
+    const dados = (await vendedor.from("negociacoes").select("*").eq("id", negociacao).single()).data as Negociacao;
+    const ajustes: Ajustes = { data: "2026-12-14", base: "ligados-internos", plano: null, adicionais: {}, adesoes: {}, cupom_pct: null };
+    const { resultado } = await calcularCotacao(fontes, montarEntrada(dados, ajustes));
+    const r = await gerarCotacao(
+      {
+        fontes,
+        sortearToken: () => randomUUID().replaceAll("-", ""),
+        gravador: {
+          gravar: async (p) => {
+            const { data, error } = await servidor.rpc("gravar_cotacao", { p });
+            if (error) throw new Error(error.message);
+            return data[0];
+          },
+        },
+      },
+      {
+        negociacao: dados, ajustes, resumoVisto: resumoDosPrecos(resultado), chave: "00000000-0000-4000-8000-000000000001",
+        autor: { id: vendedorId, nome: "Rafael Moura", whatsapp: "11900000002" },
+      },
+    );
+    if (r.situacao !== "gerada") throw new Error(r.situacao);
+    return { id: r.id, numero: r.numero, token: r.token };
+  };
 
   it("sem login, nenhuma tabela responde nem aceita escrita", async () => {
     for (const t of TABELAS) {
@@ -147,8 +179,7 @@ describe.runIf(temAcesso)("banco", { timeout: 60_000 }, () => {
   });
 
   it("repetir o mesmo pedido devolve a mesma cotação", async () => {
-    const { data } = await servidor.rpc("gravar_cotacao", { p: pedido("00000000-0000-4000-8000-000000000001") });
-    expect(data).toEqual([cotacao]);
+    expect(await gerar()).toEqual(cotacao);
   });
 
   it("cadastro público está desligado", async () => {
