@@ -2,7 +2,7 @@ import "server-only";
 import type { FontesDePreco, GravadorDeCotacao } from "@/application/cotacao";
 import type { DadosDaNegociacao } from "@/application/negociacao";
 import { normalizar } from "@/domain/motor/basico";
-import type { Cotacao, Etapa, Negociacao } from "@/domain/negociacao";
+import { ETAPAS_ABERTAS, type Cotacao, type Etapa, type Negociacao } from "@/domain/negociacao";
 import type { Configuracao, MarcaDaLista } from "@/domain/tipos";
 import { clienteDaSessao, clienteSecreto } from "./clientes";
 
@@ -137,13 +137,23 @@ export type CotacaoNoHistorico = Cotacao & {
 
 export const COTACOES_POR_PAGINA = 20;
 
-export async function buscarCotacoes(busca: string, pagina: number) {
+async function lerEnviadasDesde(desde: string): Promise<string[]> {
+  const banco = await clienteDaSessao();
+  const eventos = dados<{ cotacao_id: string }[]>(
+    await banco.from("negociacao_eventos").select("cotacao_id").eq("tipo", "envio").gte("criado_em", desde).order("id", { ascending: false }).limit(1000),
+  );
+  return [...new Set(eventos.map((e) => e.cotacao_id))];
+}
+
+export async function buscarCotacoes({ busca, pagina, enviadasDesde }: { busca: string; pagina: number; enviadasDesde: string | null }) {
   const banco = await clienteDaSessao();
   let consulta = banco
     .from("cotacoes")
     .select("*, negociacao:negociacoes!inner(id, cliente_nome, placa, etapa, vendedor:perfis(nome))", { count: "exact" })
     .order("numero", { ascending: false })
     .range((pagina - 1) * COTACOES_POR_PAGINA, pagina * COTACOES_POR_PAGINA - 1);
+
+  if (enviadasDesde) consulta = consulta.in("id", await lerEnviadasDesde(enviadasDesde));
 
   const termo = busca.trim();
   if (/^\d{1,9}$/.test(termo)) {
@@ -152,31 +162,35 @@ export async function buscarCotacoes(busca: string, pagina: number) {
     // Tira o que tem significado no filtro do PostgREST e no LIKE
     const seguro = termo.replace(/[%_,()"'\\*]/g, " ").trim();
     const placa = termo.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    consulta = consulta.or(`cliente_nome.ilike."%${seguro}%",placa.eq."${placa}"`, { referencedTable: "negociacoes" });
+    consulta = consulta.or(`cliente_nome.ilike."%${seguro}%",placa.eq."${placa}"`, { referencedTable: "negociacao" });
   }
   const { data, error, count } = await consulta.returns<CotacaoNoHistorico[]>();
   // Página além do fim não é falha
-  if (error && error.code !== "PGRST103") throw new Error(`banco: ${error.code} ${error.message}`);
+  if (error && error.code !== "PGRST103") throw new ErroDoBanco(error.code, error.message);
   return { itens: data ?? [], total: count ?? 0 };
 }
 
+/** RF16. "Enviada" é a cotação com envio no histórico, e venda é a que está em Venda e chegou lá no período. */
 export async function lerNumerosDoInicio(desde: string) {
   const banco = await clienteDaSessao();
-  const contar = async (etapas: Etapa[], dataMinima?: string) => {
-    let c = banco.from("negociacoes").select("*", { count: "exact", head: true }).in("etapa", etapas);
-    if (dataMinima) c = c.gte("atualizado_em", dataMinima);
-    const { count, error } = await c;
-    if (error) throw new Error(`banco: ${error.message}`);
-    return count ?? 0;
-  };
-  const envios = banco.from("negociacao_eventos").select("cotacao_id").eq("tipo", "envio").gte("criado_em", desde).limit(1000);
-  const [abertas, vendas, perdidas, enviadas] = await Promise.all([
-    contar(["novo_lead", "cotacao", "em_negociacao"]),
-    contar(["venda"], desde),
-    contar(["perdida"], desde),
-    envios,
+  const [abertas, vendas, enviadas] = await Promise.all([
+    banco.from("negociacoes").select("*", { count: "exact", head: true }).in("etapa", ETAPAS_ABERTAS),
+    banco
+      .from("negociacao_eventos")
+      .select("negociacao_id, negociacao:negociacoes!inner(etapa)")
+      .eq("tipo", "etapa")
+      .eq("detalhe", "venda")
+      .eq("negociacao.etapa", "venda")
+      .gte("criado_em", desde)
+      .limit(1000),
+    lerEnviadasDesde(desde),
   ]);
-  return { abertas, vendas, perdidas, enviadas: new Set(dados(enviadas).map((e) => e.cotacao_id)).size };
+  dados(abertas);
+  return {
+    abertas: abertas.count ?? 0,
+    vendas: new Set(dados(vendas).map((e) => e.negociacao_id)).size,
+    enviadas: enviadas.length,
+  };
 }
 
 // ------------------------------------------------------- proposta pública

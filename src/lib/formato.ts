@@ -36,6 +36,9 @@ export const dataHoraBr = (iso: string) =>
 /** O dia de hoje em São Paulo, como AAAA-MM-DD, seja qual for o fuso do servidor. */
 export const hojeEmSaoPaulo = (agora = new Date()) => new Intl.DateTimeFormat("en-CA", fuso).format(agora);
 
+/** O primeiro instante do mês em São Paulo, para filtrar no banco. */
+export const inicioDoMes = (hoje: string) => `${hoje.slice(0, 7)}-01T00:00:00-03:00`;
+
 export const numeroDaCotacao = (numero: number) => String(numero).padStart(6, "0");
 
 /** Só os números do celular, sem o 55 do país */
