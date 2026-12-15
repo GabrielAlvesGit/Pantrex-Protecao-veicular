@@ -64,3 +64,32 @@
   font-family: var(--font-texto);
   font-variant-numeric: tabular-nums;
 }
+
+/* O sol como estrada, na página inicial. O carro chega girando com a curva. */
+@utility horizonte {
+  position: absolute;
+  top: calc(100% - 11rem);
+  left: 50%;
+  width: max(150vw, 80rem);
+  aspect-ratio: 1;
+  margin-left: calc(max(150vw, 80rem) / -2);
+  border-radius: 50%;
+  background: var(--color-aurora);
+  border-top: 0.5rem solid var(--color-sol);
+  box-shadow: 0 0 9rem 2rem color-mix(in oklab, var(--color-ceu) 75%, transparent);
+
+  @media (width >= 48rem) {
+    top: calc(100% - 15rem);
+    left: 72%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: chegada 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes chegada {
+  from {
+    transform: rotate(-32deg);
+  }
+}
