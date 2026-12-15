@@ -1,7 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { contarAcesso, ipDe } from "@/infrastructure/supabase/bloqueio";
 import { clienteDaSessao } from "@/infrastructure/supabase/clientes";
 import { validar, type Retorno } from "@/lib/formulario";
 
@@ -19,14 +21,25 @@ function destinoSeguro(volta = ""): string {
   return origin === interno && /^\/painel(\/[\w-]+)*$/.test(pathname) ? pathname + search : "/painel";
 }
 
+const bloqueado = (segundos: number): Retorno => ({
+  erro: `Muitas senhas erradas seguidas. Espere ${Math.ceil(segundos / 60)} min e tente de novo.`,
+});
+
 export async function entrar(_: Retorno, formulario: FormData): Promise<Retorno> {
   const { dados, erros } = validar(regra, Object.fromEntries(formulario));
   if (erros) return { erros };
 
+  const ip = ipDe(await headers());
+  const espera = await contarAcesso("senhas", ip, 0);
+  if (espera) return bloqueado(espera);
+
   const banco = await clienteDaSessao();
   const { data, error } = await banco.auth.signInWithPassword({ email: dados.email, password: dados.senha });
   if (error) {
-    if (error.code === "invalid_credentials") return { erro: "E-mail ou senha não conferem. Confira e tente de novo." };
+    if (error.code === "invalid_credentials") {
+      const espera = await contarAcesso("senhas", ip);
+      return espera ? bloqueado(espera) : { erro: "E-mail ou senha não conferem. Confira e tente de novo." };
+    }
     if (error.status === 429) return { erro: "Muitas tentativas seguidas. Espere um minuto e tente de novo." };
     return { erro: "Não deu para entrar agora. Confira a sua internet e tente de novo." };
   }
@@ -35,6 +48,8 @@ export async function entrar(_: Retorno, formulario: FormData): Promise<Retorno>
     await banco.auth.signOut({ scope: "local" });
     return { erro: "Este acesso está desativado. Fale com o administrador." };
   }
+  // Um login por vez. O banco já recusa a sessão antiga; aqui ela também perde a renovação
+  await banco.auth.signOut({ scope: "others" });
   redirect(destinoSeguro(dados.volta));
 }
 

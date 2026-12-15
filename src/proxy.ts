@@ -1,12 +1,27 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { contarAcesso, ipDe } from "@/infrastructure/supabase/bloqueio";
 import { cookieOptions } from "@/infrastructure/supabase/cookies";
 
 /**
- * Renova a sessão e manda quem não entrou para o login. É só a primeira porta:
- * cada página e cada ação confere a sessão de novo, e o banco confere uma terceira vez.
+ * Barra quem faz pedidos demais e, no painel, renova a sessão e manda quem não entrou para o login.
+ * É só a primeira porta: cada página e cada ação confere a sessão de novo, e o banco confere uma terceira vez.
  */
 export async function proxy(pedido: NextRequest) {
+  const noPainel = pedido.nextUrl.pathname.startsWith("/painel");
+  const [bloqueio, resposta] = await Promise.all([
+    contarAcesso("pedidos", ipDe(pedido.headers)),
+    noPainel ? comSessao(pedido) : NextResponse.next(),
+  ]);
+  if (bloqueio === 0) return resposta;
+  return new NextResponse(`Muitos acessos seguidos vindos da sua rede. Tente de novo em ${Math.ceil(bloqueio / 60)} min.`, {
+    status: 429,
+    headers: { "Retry-After": String(bloqueio), "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+
+async function comSessao(pedido: NextRequest) {
+  const tinhaSessao = pedido.cookies.getAll().some((c) => c.name.startsWith("sb-"));
   let resposta = NextResponse.next({ request: pedido });
   const banco = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -24,13 +39,17 @@ export async function proxy(pedido: NextRequest) {
     },
   );
   const { data } = await banco.auth.getUser();
-  if (data.user) return resposta;
+  // Numa Server Action, quem redireciona é o exigirSessao: redirecionar aqui repetiria o envio na tela de login
+  if (data.user || pedido.method === "POST") return resposta;
 
   const destino = pedido.nextUrl.clone();
   destino.pathname = "/entrar";
   destino.search = "";
   destino.searchParams.set("volta", pedido.nextUrl.pathname + pedido.nextUrl.search);
-  return NextResponse.redirect(destino);
+  if (tinhaSessao) destino.searchParams.set("motivo", "sessao");
+  const saida = NextResponse.redirect(destino);
+  for (const cookie of resposta.cookies.getAll()) saida.cookies.set(cookie);
+  return saida;
 }
 
-export const config = { matcher: ["/painel/:path*"] };
+export const config = { matcher: ["/painel/:path*", "/entrar", "/p/:path*", "/api/:path*"] };

@@ -75,3 +75,15 @@ No Supabase, desligue o cadastro público em **Authentication › Sign In**: que
 - O banco confere cada acesso (RLS): o vendedor só lê e altera as próprias negociações, e só o administrador muda a Configuração.
 - A chave secreta existe só no servidor. O navegador recebe apenas a chave pública.
 - O banco recusa qualquer alteração numa cotação gerada.
+
+### Sessão e bloqueio
+
+Três regras que o Gabriel decidiu para este projeto, além do que o teste pedia:
+
+| Regra | Como funciona | Onde está |
+| --- | --- | --- |
+| **O login vale 3 dias** | Passado o prazo, o banco para de responder àquela sessão, e a pessoa entra de novo com um token novo | `privado.papel()`, no banco |
+| **Uma conta, um login por vez** | Entrar em outro aparelho derruba o anterior na hora. Quem caiu vê o motivo na tela de entrar | `privado.papel()` e `src/app/entrar/acoes.ts` |
+| **Bloqueio por IP** | Mais de 600 pedidos em 1 minuto bloqueiam o IP por 5 minutos. Na 10ª senha errada em 15 minutos, ele espera 15 | `src/proxy.ts` e `src/infrastructure/supabase/bloqueio.ts` |
+
+O limite de pedidos é folgado porque uma equipe de vendas inteira costuma sair pelo mesmo IP. Os IPs contados são apagados depois de um dia.

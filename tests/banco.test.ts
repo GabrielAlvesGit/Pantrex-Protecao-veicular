@@ -182,6 +182,26 @@ describe.runIf(temAcesso)("banco", { timeout: 60_000 }, () => {
     expect(await gerar()).toEqual(cotacao);
   });
 
+  it("entrar de novo derruba a sessão anterior na hora", async () => {
+    const antiga = vendedor;
+    expect((await antiga.from("perfis").select("id")).data).toEqual([{ id: vendedorId }]);
+    vendedor = (await entrar("VENDEDOR")).c;
+    for (const t of ["perfis", "negociacoes", "cotacoes", "planos"]) expect((await antiga.from(t).select("*").limit(1)).data, t).toEqual([]);
+    expect((await vendedor.from("perfis").select("id")).data).toEqual([{ id: vendedorId }]);
+  });
+
+  it("IP que passa do limite fica bloqueado, e só o servidor mexe no contador", async () => {
+    const contar = (c: SupabaseClient, soma = 1) =>
+      c.rpc("contar_acesso", { p_chave: chave, p_soma: soma, p_limite: 3, p_janela: "1 minute", p_bloqueio: "3 seconds" });
+    const chave = `teste:${randomUUID()}`;
+    for (const c of [anonimo, vendedor, admin]) expect((await contar(c)).error?.code).toBe("42501");
+    for (let i = 0; i < 3; i++) expect((await contar(servidor)).data).toBe(0);
+    expect((await contar(servidor)).data).toBeGreaterThan(0);
+    expect((await contar(servidor, 0)).data).toBeGreaterThan(0);
+    await new Promise((r) => setTimeout(r, 3500));
+    expect((await contar(servidor)).data).toBe(0);
+  });
+
   it("cadastro público está desligado", async () => {
     const { error } = await clientePublico().auth.signUp({ email: "intruso@pantrex.example", password: "Senha-Qualquer-123" });
     expect(error?.code).toBe("signup_disabled");

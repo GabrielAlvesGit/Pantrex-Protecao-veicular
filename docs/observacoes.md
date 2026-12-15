@@ -18,6 +18,8 @@ Entre como administrador e abra **Configuração › Conferência**. Os 10 casos
 | Perder uma negociação pede o motivo | É o que mostra à associação onde ela perde venda |
 | Tabela nova nasce como cópia de outra | Sem a lista de veículos, a regional inteira sairia sem cobertura |
 | O teto de cada categoria sai das faixas, não de um campo à parte | O administrador pode mudar as faixas, e os dois nunca se contradizem (R11) |
+| O login vale 3 dias, e cada conta fica em um aparelho por vez | Conta emprestada ou esquecida aberta não dá acesso para sempre. **Para testar em dupla, usem contas diferentes:** a mesma conta em dois lugares derruba a primeira |
+| Pedidos demais ou senhas erradas do mesmo IP geram bloqueio | Segura robôs e tentativas de adivinhar senha sem atrapalhar uma equipe na mesma rede |
 
 ## O que os dados trazem e vale saber
 
