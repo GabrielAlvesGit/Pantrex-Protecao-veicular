@@ -1,0 +1,137 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { MoverEtapa } from "@/components/painel/mover-etapa";
+import { Pagina } from "@/components/painel/pagina";
+import { Aviso, Vazio } from "@/components/ui/aviso";
+import { BotaoLink } from "@/components/ui/botao";
+import { ETAPAS, TIPOS_DE_VEICULO, type Etapa } from "@/domain/negociacao";
+import { lerCotacoesDaNegociacao, lerEventos, lerNegociacao, type Evento } from "@/infrastructure/supabase/repositorios";
+import { exigirSessao } from "@/infrastructure/supabase/sessao";
+import { celularBr, dataHoraBr, ESTADOS, linkDoWhatsapp, numeroDaCotacao, reais } from "@/lib/formato";
+import { mover } from "../acoes";
+import { CartaoDaCotacao } from "./cartao-da-cotacao";
+
+export const metadata: Metadata = { title: "Negociação" };
+
+export default async function DetalheDaNegociacao({ params, searchParams }: PageProps<"/painel/negociacoes/[id]">) {
+  const perfil = await exigirSessao();
+  const { id } = await params;
+  const negociacao = await lerNegociacao(id);
+  if (!negociacao) notFound();
+  const [cotacoes, eventos, { gerada }] = await Promise.all([lerCotacoesDaNegociacao(id), lerEventos(id), searchParams]);
+
+  const nova = cotacoes.find((c) => String(c.numero) === gerada);
+  const [ultima, ...anteriores] = cotacoes;
+  const dadosDoVeiculo = [
+    [TIPOS_DE_VEICULO[negociacao.tipo], `${negociacao.marca} ${negociacao.modelo}`],
+    ["Ano", negociacao.ano_modelo ?? "Não informado"],
+    ["Valor FIPE", reais(negociacao.valor_fipe_centavos)],
+    ["Placa", negociacao.placa ?? "Não informada"],
+    ["Circula em", ESTADOS[negociacao.uf]],
+  ] as const;
+
+  return (
+    <Pagina
+      titulo={negociacao.cliente_nome}
+      descricao={
+        <>
+          <a
+            href={linkDoWhatsapp(negociacao.cliente_celular)}
+            target="_blank"
+            rel="noreferrer"
+            className="dinheiro font-semibold whitespace-nowrap text-indigo-forte underline underline-offset-4"
+          >
+            {celularBr(negociacao.cliente_celular)}
+          </a>
+          {negociacao.cliente_email && <span className="break-all">, {negociacao.cliente_email}</span>}
+          {perfil.papel === "admin" && negociacao.vendedor && <span className="block">Vendedor: {negociacao.vendedor.nome}</span>}
+        </>
+      }
+      acoes={<MoverEtapa negociacao={negociacao.id} cliente={negociacao.cliente_nome} etapa={negociacao.etapa} mover={mover} />}
+    >
+      {negociacao.etapa === "perdida" && <Aviso tom="perigo" titulo="Venda perdida" className="mb-8">{negociacao.motivo_perda}</Aviso>}
+      {nova && (
+        <Aviso tom="sucesso" titulo={`Cotação ${numeroDaCotacao(nova.numero)} gerada`} className="mb-8">
+          {nova.status === "ok" ? "Agora é só mandar a proposta para o cliente." : "O contato ficou registrado, com o motivo de não haver plano."}
+        </Aviso>
+      )}
+
+      <div className="grid items-start gap-12 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="space-y-12">
+          <section aria-labelledby="titulo-cotacao">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="titulo-cotacao" className="text-2xl font-bold">Cotação atual</h2>
+              {ultima && <BotaoLink estilo="secundario" href={`/painel/negociacoes/${id}/cotar`}>Nova cotação</BotaoLink>}
+            </div>
+            {ultima ? (
+              <CartaoDaCotacao cotacao={ultima} negociacao={negociacao} atual />
+            ) : (
+              <Vazio titulo="Ainda sem cotação">
+                <p>O contato já está salvo. Falta mostrar os preços para o cliente.</p>
+                <BotaoLink estilo="destaque" href={`/painel/negociacoes/${id}/cotar`}>Ver os preços</BotaoLink>
+              </Vazio>
+            )}
+          </section>
+
+          {anteriores.length > 0 && (
+            <section aria-labelledby="titulo-anteriores">
+              <h2 id="titulo-anteriores" className="mb-4 text-2xl font-bold">Cotações anteriores</h2>
+              <div className="space-y-4">
+                {anteriores.map((c) => <CartaoDaCotacao key={c.id} cotacao={c} negociacao={negociacao} />)}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside className="space-y-10">
+          <section aria-labelledby="titulo-veiculo">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 id="titulo-veiculo" className="text-xl font-bold">Veículo</h2>
+              <BotaoLink estilo="discreto" href={`/painel/negociacoes/${id}/editar`}>Editar dados</BotaoLink>
+            </div>
+            <dl className="divide-y divide-linha border-y border-linha">
+              {dadosDoVeiculo.map(([nome, valor]) => (
+                <div key={nome} className="flex justify-between gap-6 py-2.5">
+                  <dt className="text-grafite">{nome}</dt>
+                  <dd className="dinheiro text-right font-medium">{valor}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="titulo-historico">
+            <h2 id="titulo-historico" className="mb-3 text-xl font-bold">Histórico</h2>
+            <ol className="space-y-4 border-l-2 border-linha pl-5">
+              {eventos.map((e) => (
+                <li key={e.id} className="relative before:absolute before:top-1.5 before:-left-[27px] before:size-3 before:rounded-full before:border-2 before:border-papel before:bg-indigo">
+                  {contar(e)}
+                  <time dateTime={e.criado_em} className="block text-sm text-grafite">{dataHoraBr(e.criado_em)}</time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </Pagina>
+  );
+}
+
+function contar(e: Evento): string {
+  const numero = e.cotacao ? ` ${numeroDaCotacao(e.cotacao.numero)}` : "";
+  switch (e.tipo) {
+    case "criada":
+      return "Contato cadastrado";
+    case "editada":
+      return "Dados alterados";
+    case "cotacao":
+      return `Cotação${numero} gerada`;
+    case "envio":
+      return e.detalhe === "whatsapp" ? `Proposta${numero} enviada pelo WhatsApp` : `Link da proposta${numero} copiado`;
+    case "visualizacao":
+      return `Proposta${numero} aberta pelo link`;
+    case "etapa": {
+      const [etapa = "", ...motivo] = (e.detalhe ?? "").split(": ");
+      return `Movida para ${ETAPAS[etapa as Etapa] ?? etapa}${motivo.length ? `. Motivo: ${motivo.join(": ")}` : ""}`;
+    }
+  }
+}
