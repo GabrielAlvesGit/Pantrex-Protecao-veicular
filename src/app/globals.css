@@ -47,7 +47,7 @@
   }
 }
 
-/* O amanhecer da capa: login e topo da proposta. Tela de trabalho usa cor chapada. */
+/* O amanhecer da capa: login e página não encontrada. Tela de trabalho usa cor chapada. */
 @utility amanhecer {
   background:
     radial-gradient(
@@ -58,6 +58,34 @@
       transparent 98%
     ),
     linear-gradient(to top right, var(--color-indigo) 35%, var(--color-indigo-fundo));
+}
+
+/* O mesmo amanhecer numa faixa baixa, com o sol à direita e o texto à esquerda: topo da proposta */
+@utility amanhecer-faixa {
+  background:
+    radial-gradient(
+      circle 30rem at 88% calc(100% + 13rem),
+      var(--color-aurora) 0 56%,
+      var(--color-sol) 58%,
+      color-mix(in oklab, var(--color-ceu) 60%, transparent) 63%,
+      transparent 96%
+    ),
+    linear-gradient(to top right, var(--color-indigo-forte) 30%, var(--color-indigo-fundo));
+  print-color-adjust: exact;
+}
+
+/* A4: tudo um pouco menor, faixa até a borda na primeira página */
+@page {
+  size: A4;
+  margin: 12mm 0;
+}
+@page :first {
+  margin-top: 0;
+}
+@media print {
+  html {
+    font-size: 12px;
+  }
 }
 
 /* Valores em reais: algarismos da mesma largura */
