@@ -2,6 +2,8 @@
 
 Motor de cotações de proteção veicular: o vendedor cadastra o cliente e o veículo, vê os planos com o preço da tabela, gera a cotação e envia a proposta por link.
 
+**Versão publicada:** [pantrex.vercel.app](https://pantrex.vercel.app)
+
 Construído com Next.js, TypeScript e Supabase, em parceria com o Claude Code.
 
 > Em construção. Pronto até aqui: estrutura, marca, configuração dos serviços e os dados de origem.
