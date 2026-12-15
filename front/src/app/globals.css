@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* Marca Pantrex. Toda cor, fonte e raio do sistema sai daqui. */
+@theme {
+  --color-noite: #161929;
+  --color-indigo: #5766ff;
+  --color-indigo-forte: #4453e6;
+  --color-indigo-fundo: #3d49ad;
+  --color-ceu: #b0c5ff;
+  --color-ceu-claro: #edeefc;
+  --color-sol: #ff9f32;
+  --color-sol-claro: #fac997;
+  --color-aurora: #fbdec0;
+  --color-papel: #fffefc;
+  --color-areia: #f5f3ee;
+  --color-grafite: #575964;
+  --color-linha: #e2e2e2;
+  --color-sucesso: #1e7a4f;
+  --color-sucesso-claro: #e3f4ea;
+  --color-perigo: #b3372c;
+  --color-perigo-claro: #fdeae7;
+
+  --font-titulo: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-texto: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-cartao: 1rem;
+  --radius-campo: 0.625rem;
+}
+
+@layer base {
+  body {
+    background: var(--color-papel);
+    color: var(--color-noite);
+    font-family: var(--font-texto);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sol);
+    outline-offset: 2px;
+  }
+}
+
+/* O amanhecer da capa: login e topo da proposta. Tela de trabalho usa cor chapada. */
+@utility amanhecer {
+  background:
+    radial-gradient(
+      circle 95vmax at 12% calc(100% + 58vmax),
+      var(--color-aurora) 0 78%,
+      var(--color-sol) 80%,
+      color-mix(in oklab, var(--color-ceu) 70%, transparent) 83%,
+      transparent 98%
+    ),
+    linear-gradient(to top right, var(--color-indigo) 35%, var(--color-indigo-fundo));
+}
+
+/* Valores em reais: algarismos da mesma largura */
+@utility dinheiro {
+  font-family: var(--font-texto);
+  font-variant-numeric: tabular-nums;
+}

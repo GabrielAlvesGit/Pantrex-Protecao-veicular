@@ -1,0 +1,40 @@
+# Ferramentas locais: nunca vão para o repositório
+/agentes/
+/.claude/
+/CLAUDE.md
+/CLAUDE.local.md
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dependências e builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Testes pela tela
+playwright-report/
+test-results/
+.auth/
+
+# Serviços
+.vercel/
+back/supabase/.temp/
+back/supabase/.branches/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# Gerado pelo next dev
+/front/AGENTS.md
+/front/CLAUDE.md

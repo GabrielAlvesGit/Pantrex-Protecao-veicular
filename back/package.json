@@ -1,0 +1,23 @@
+{
+  "name": "@pantrex/back",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./conexao": "./src/banco/conexao.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "conexao": "node scripts/conexao.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "supabase": "^3.6.0",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pantrex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor de cotações de proteção veicular: cotador, proposta e funil de negociação",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "front",
+    "back"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w front",
+    "build": "npm run build -w front",
+    "test": "npm run test -w back",
+    "typecheck": "npm run typecheck -w back && npm run typecheck -w front",
+    "lint": "npm run lint -w front",
+    "verificar": "npm test && npm run typecheck && npm run lint && npm run build",
+    "conexao": "npm run conexao -w back"
+  }
+}
