@@ -13,7 +13,7 @@ const COBERTURAS = [
 export default function Inicio() {
   return (
     <>
-      <section className="relative isolate bg-linear-to-tr from-indigo-forte via-indigo-forte to-indigo-fundo">
+      <section className="relative isolate bg-linear-to-tr from-indigo-forte via-indigo-forte to-indigo-fundo min-h-dvh">
         <Horizonte />
         <div className="relative mx-auto min-h-[712px] max-w-6xl px-6 pt-34 pb-72 md:min-h-[752px] md:pt-42">
           <h1 className="max-w-2xl text-5xl leading-[1.05] font-bold text-balance text-white md:text-7xl">
