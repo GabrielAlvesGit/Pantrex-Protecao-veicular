@@ -33,7 +33,7 @@ export function Cabecalho() {
         </Link>
 
         <nav aria-label="Principal" className="hidden md:block">
-          <ul className="flex gap-9">
+          <ul className="flex items-center gap-9">
             {PAGINAS.map(({ href, nome }) => (
               <li key={href}>
                 <Link
@@ -45,6 +45,14 @@ export function Cabecalho() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/painel"
+                className="flex min-h-11 items-center rounded-full border border-current px-6 font-semibold hover:bg-white hover:text-noite group-data-solido/cabecalho:hover:border-noite group-data-solido/cabecalho:hover:bg-noite group-data-solido/cabecalho:hover:text-white"
+              >
+                Entrar
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -79,6 +87,11 @@ export function Cabecalho() {
                 </Link>
               </li>
             ))}
+            <li className="border-t border-linha pt-4 pb-2">
+              <Link href="/painel" className="flex min-h-11 items-center justify-center rounded-full bg-noite font-semibold text-white">
+                Entrar
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>
