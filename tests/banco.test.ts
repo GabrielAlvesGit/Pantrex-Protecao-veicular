@@ -128,6 +128,9 @@ describe.runIf(temAcesso)("banco", { timeout: 60_000 }, () => {
     expect((await vendedor.rpc("registrar_envio", { cotacao: cotacao.id, meio: "link" })).error).toBeNull();
     expect((await etapas()).slice(antes)).toEqual([{ detalhe: "venda" }]);
     expect((await vendedor.rpc("mover_negociacao", { negociacao, para: "perdida", motivo: " " })).error?.code).toBe("23514");
+    await vendedor.rpc("mover_negociacao", { negociacao, para: "perdida", motivo: "Achou caro" });
+    await vendedor.from("negociacoes").update({ motivo_perda: "Vendeu o carro" }).eq("id", negociacao);
+    expect((await etapas()).slice(-2)).toEqual([{ detalhe: "perdida: Achou caro" }, { detalhe: "perdida: Vendeu o carro" }]);
   });
 
   it("ninguém logado grava cotação direto: só o servidor", async () => {
