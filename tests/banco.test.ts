@@ -112,6 +112,24 @@ describe.runIf(temAcesso)("banco", { timeout: 60_000 }, () => {
     expect((await vendedor.from("negociacoes").update({ vendedor_id: data![0]!.id }).eq("id", negociacao)).error?.code).toBe("42501");
   });
 
+  it("o histórico é do banco: não dá para forjar evento nem data, e toda mudança fica registrada", async () => {
+    const forjado = { negociacao_id: negociacao, tipo: "envio", criado_em: "2020-01-01" };
+    for (const c of [vendedor, admin]) {
+      expect((await c.from("negociacao_eventos").insert(forjado)).error?.code).toBe("42501");
+      expect((await c.from("negociacoes").update({ criado_em: "2020-01-01" }).eq("id", negociacao)).error?.code).toBe("42501");
+      expect((await c.from("negociacoes").update({ atualizado_em: "2020-01-01" }).eq("id", negociacao)).error?.code).toBe("42501");
+    }
+    const etapas = async () =>
+      (await vendedor.from("negociacao_eventos").select("detalhe").eq("negociacao_id", negociacao).eq("tipo", "etapa").order("id")).data!;
+    await vendedor.rpc("mover_negociacao", { negociacao, para: "cotacao" });
+    const antes = (await etapas()).length;
+    // Direto na tabela, sem passar pela função
+    expect((await vendedor.from("negociacoes").update({ etapa: "venda" }).eq("id", negociacao)).error).toBeNull();
+    expect((await vendedor.rpc("registrar_envio", { cotacao: cotacao.id, meio: "link" })).error).toBeNull();
+    expect((await etapas()).slice(antes)).toEqual([{ detalhe: "venda" }]);
+    expect((await vendedor.rpc("mover_negociacao", { negociacao, para: "perdida", motivo: " " })).error?.code).toBe("23514");
+  });
+
   it("ninguém logado grava cotação direto: só o servidor", async () => {
     for (const c of [vendedor, admin]) {
       expect((await c.from("cotacoes").insert(pedido())).error?.code).toBe("42501");
