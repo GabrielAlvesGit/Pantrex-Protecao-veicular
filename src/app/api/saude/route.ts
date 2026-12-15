@@ -1,4 +1,4 @@
-import { verificarConexao } from "@pantrex/back/conexao";
+import { verificarConexao } from "@/infrastructure/supabase/conexao";
 
 export const dynamic = "force-dynamic";
 

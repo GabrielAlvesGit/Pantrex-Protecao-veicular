@@ -3,20 +3,37 @@
   "version": "0.1.0",
   "private": true,
   "description": "Motor de cotações de proteção veicular: cotador, proposta e funil de negociação",
+  "type": "module",
   "engines": {
     "node": ">=22"
   },
-  "workspaces": [
-    "front",
-    "back"
-  ],
   "scripts": {
-    "dev": "npm run dev -w front",
-    "build": "npm run build -w front",
-    "test": "npm run test -w back",
-    "typecheck": "npm run typecheck -w back && npm run typecheck -w front",
-    "lint": "npm run lint -w front",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint",
     "verificar": "npm test && npm run typecheck && npm run lint && npm run build",
-    "conexao": "npm run conexao -w back"
+    "conexao": "node scripts/conexao.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "supabase": "^3.6.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

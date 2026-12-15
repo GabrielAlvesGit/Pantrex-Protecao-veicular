@@ -10,10 +10,16 @@ Construído com Next.js, TypeScript e Supabase, em parceria com o Claude Code.
 
 | Pasta | O que tem |
 | --- | --- |
-| `front/` | Telas em Next.js (App Router) |
-| `back/` | Regras, acesso ao banco, configuração do Supabase e os dados de origem (`back/dados`) |
+| `src/app/` | Rotas, telas e Server Actions (App Router) |
+| `src/components/` | Componentes de tela |
+| `src/application/` | Casos de uso: cotar, gerar cotação, mover no funil |
+| `src/domain/` | Regras de negócio e cálculo, em TypeScript puro |
+| `src/infrastructure/` | Supabase e FIPE |
+| `supabase/` | Configuração e migrations do banco |
+| `data/` | Dados de origem e as regras do cálculo |
+| `tests/` | Testes |
 
-O front usa o back como pacote (npm workspaces). É um deploy só, e a chave secreta do banco fica no servidor.
+As dependências apontam para dentro: `app → application → domain`. O domínio não conhece tela nem banco, e o lint recusa a importação que quebrar essa ordem.
 
 ## Como rodar
 
@@ -21,7 +27,7 @@ Precisa de Node.js 22 ou mais novo e de um projeto no [Supabase](https://supabas
 
 ```bash
 npm install
-cp .env.example front/.env.local   # preencha com os dados do seu projeto
+cp .env.example .env.local        # preencha com os dados do seu projeto
 npm run conexao                    # confere se o banco responde
 npm run dev                        # http://localhost:3000
 ```

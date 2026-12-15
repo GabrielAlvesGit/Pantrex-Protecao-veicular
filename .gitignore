@@ -25,8 +25,8 @@ test-results/
 
 # Serviços
 .vercel/
-back/supabase/.temp/
-back/supabase/.branches/
+supabase/.temp/
+supabase/.branches/
 
 # Sistema e editor
 .DS_Store
@@ -36,5 +36,4 @@ Thumbs.db
 .vscode/
 
 # Gerado pelo next dev
-/front/AGENTS.md
-/front/CLAUDE.md
+/AGENTS.md

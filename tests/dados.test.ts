@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { verificarConexao } from "../src/banco/conexao.ts";
+import { verificarConexao } from "@/infrastructure/supabase/conexao";
 
 interface Marca {
   familias: string[];
   versoes: string[];
 }
 
-const dados = JSON.parse(readFileSync(new URL("../dados/dados.json", import.meta.url), "utf8"));
+const dados = JSON.parse(readFileSync(new URL("../data/dados.json", import.meta.url), "utf8"));
 
 describe("dados.json", () => {
   it("traz o pacote completo que o manual promete", () => {
