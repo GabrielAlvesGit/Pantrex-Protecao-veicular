@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { Pagina } from "@/components/painel/pagina";
+import { Vazio } from "@/components/ui/aviso";
+import { BotaoLink } from "@/components/ui/botao";
+import { ETAPAS_ABERTAS } from "@/domain/negociacao";
+import { listarNegociacoes } from "@/infrastructure/supabase/repositorios";
+import { exigirSessao } from "@/infrastructure/supabase/sessao";
+import { hojeEmSaoPaulo } from "@/lib/formato";
+import { mover } from "../negociacoes/acoes";
+import { Quadro } from "./quadro";
+
+export const metadata: Metadata = { title: "Funil" };
+
+const ENCERRADAS = 50;
+
+export default async function Funil() {
+  const perfil = await exigirSessao();
+  const [abertas, vendas, perdidas] = await Promise.all([
+    listarNegociacoes(ETAPAS_ABERTAS, 500),
+    listarNegociacoes(["venda"], ENCERRADAS),
+    listarNegociacoes(["perdida"], ENCERRADAS),
+  ]);
+  const negociacoes = [...abertas, ...vendas, ...perdidas];
+  const hoje = hojeEmSaoPaulo();
+
+  return (
+    <Pagina
+      titulo="Funil"
+      descricao={
+        vendas.length === ENCERRADAS || perdidas.length === ENCERRADAS
+          ? `Vendas e perdidas mostram as ${ENCERRADAS} mais recentes.`
+          : "Troque a etapa na lista de cada cartão. No computador, também dá para arrastar."
+      }
+    >
+      {negociacoes.length === 0 ? (
+        <Vazio titulo="O funil está vazio">
+          <p>Cada cliente que você cadastrar aparece aqui, na etapa em que a conversa está.</p>
+          <BotaoLink href="/painel/negociacoes/nova">Cadastrar o primeiro cliente</BotaoLink>
+        </Vazio>
+      ) : (
+        <Quadro
+          mover={mover}
+          cartoes={negociacoes.map((n) => {
+            const ultima = n.cotacoes[0];
+            return {
+              id: n.id,
+              etapa: n.etapa,
+              cliente: n.cliente_nome,
+              placa: n.placa ?? "",
+              veiculo: `${n.marca} ${n.modelo}`,
+              vendedor: perfil.papel === "admin" ? (n.vendedor?.nome ?? null) : null,
+              mensalidade: ultima?.mensalidade_centavos ?? null,
+              validaAte: ultima?.valida_ate ?? null,
+              vencida: Boolean(ultima?.valida_ate && ultima.valida_ate < hoje),
+              foraDaTabela: ultima?.status === "fora_da_tabela",
+            };
+          })}
+        />
+      )}
+    </Pagina>
+  );
+}
