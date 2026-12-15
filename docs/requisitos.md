@@ -8,7 +8,7 @@ O que o sistema precisa ter, tirado do manual do teste e do [playbook](../data/p
 - [ ] **RF01** Login com e-mail e senha. Sem login, nenhuma tela interna abre.
 - [ ] **RF02** Dois perfis: vendedor e administrador. A Configuração é só do administrador, na tela e no banco.
 - [x] **RF25** O login vale 3 dias, e entrar em outro aparelho derruba o anterior na hora, com o motivo na tela.
-- [x] **RF26** O IP que faz pedidos demais ou erra a senha 10 vezes fica bloqueado por alguns minutos.
+- [x] **RF26** O IP que faz pedidos demais ou erra a senha muitas vezes fica bloqueado por alguns minutos.
 
 ### Negociação
 - [ ] **RF03** Nova negociação com cliente (nome, celular, e-mail) e veículo (placa, tipo, marca, modelo, ano, valor FIPE e estado onde circula).

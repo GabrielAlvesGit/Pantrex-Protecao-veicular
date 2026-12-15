@@ -84,6 +84,6 @@ Três regras que o Gabriel decidiu para este projeto, além do que o teste pedia
 | --- | --- | --- |
 | **O login vale 3 dias** | Passado o prazo, o banco para de responder àquela sessão, e a pessoa entra de novo com um token novo | `privado.papel()`, no banco |
 | **Uma conta, um login por vez** | Entrar em outro aparelho derruba o anterior na hora. Quem caiu vê o motivo na tela de entrar | `privado.papel()` e `src/app/entrar/acoes.ts` |
-| **Bloqueio por IP** | Mais de 600 pedidos em 1 minuto bloqueiam o IP por 5 minutos. Na 10ª senha errada em 15 minutos, ele espera 15 | `src/proxy.ts` e `src/infrastructure/supabase/bloqueio.ts` |
+| **Bloqueio por IP** | Mais de 600 pedidos em 1 minuto bloqueiam o IP por 5 minutos. Depois de 9 senhas erradas em 15 minutos, ele espera 15 | `src/proxy.ts` e `src/infrastructure/supabase/bloqueio.ts` |
 
 O limite de pedidos é folgado porque uma equipe de vendas inteira costuma sair pelo mesmo IP. Os IPs contados são apagados depois de um dia.

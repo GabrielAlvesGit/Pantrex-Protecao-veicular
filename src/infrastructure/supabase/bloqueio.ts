@@ -5,7 +5,7 @@ import { clienteSecreto } from "./clientes";
 const LIMITES = {
   /** Folgado de propósito: uma equipe inteira de vendas costuma sair pelo mesmo IP */
   pedidos: { p_limite: 600, p_janela: "1 minute", p_bloqueio: "5 minutes" },
-  /** Só conta senha errada */
+  /** A tentativa certa é devolvida: no fim, só senha errada conta */
   senhas: { p_limite: 9, p_janela: "15 minutes", p_bloqueio: "15 minutes" },
 } as const;
 

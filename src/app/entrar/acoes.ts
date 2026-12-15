@@ -30,19 +30,18 @@ export async function entrar(_: Retorno, formulario: FormData): Promise<Retorno>
   if (erros) return { erros };
 
   const ip = ipDe(await headers());
-  const espera = await contarAcesso("senhas", ip, 0);
+  // Conta antes de conferir a senha: muitas tentativas ao mesmo tempo não passam juntas pelo limite
+  const espera = await contarAcesso("senhas", ip);
   if (espera) return bloqueado(espera);
 
   const banco = await clienteDaSessao();
   const { data, error } = await banco.auth.signInWithPassword({ email: dados.email, password: dados.senha });
   if (error) {
-    if (error.code === "invalid_credentials") {
-      const espera = await contarAcesso("senhas", ip);
-      return espera ? bloqueado(espera) : { erro: "E-mail ou senha não conferem. Confira e tente de novo." };
-    }
+    if (error.code === "invalid_credentials") return { erro: "E-mail ou senha não conferem. Confira e tente de novo." };
     if (error.status === 429) return { erro: "Muitas tentativas seguidas. Espere um minuto e tente de novo." };
     return { erro: "Não deu para entrar agora. Confira a sua internet e tente de novo." };
   }
+  await contarAcesso("senhas", ip, -1);
   const { data: perfil } = await banco.from("perfis").select("ativo").eq("id", data.user.id).maybeSingle();
   if (!perfil?.ativo) {
     await banco.auth.signOut({ scope: "local" });
