@@ -28,7 +28,7 @@ export default function ComoFunciona() {
 
       <ol className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         {PASSOS.map(({ titulo, texto }, i) => (
-          <li key={titulo} className="relative grid grid-cols-[3.5rem_1fr] gap-5 pb-12 last:pb-0 md:gap-8">
+          <li key={titulo} className="revelar relative grid grid-cols-[3.5rem_1fr] gap-5 pb-12 last:pb-0 md:gap-8">
             {i < PASSOS.length - 1 && <span aria-hidden="true" className="absolute top-14 bottom-0 left-7 border-l-2 border-ceu" />}
             <span className="grid size-14 place-items-center rounded-full border-4 border-indigo font-titulo text-xl font-bold">
               {i + 1}
@@ -43,13 +43,13 @@ export default function ComoFunciona() {
 
       <section className="bg-areia">
         <div className="mx-auto max-w-6xl px-6 py-20">
-          <h2 className="mb-10 text-4xl font-bold">O que você paga</h2>
+          <h2 className="revelar mb-10 text-4xl font-bold">O que você paga</h2>
           <Glossario />
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="text-4xl font-bold">Dúvidas comuns</h2>
+        <h2 className="revelar text-4xl font-bold">Dúvidas comuns</h2>
         <div className="mt-8 max-w-3xl divide-y divide-linha border-y border-linha">
           {DUVIDAS.map(({ pergunta, resposta }) => (
             <details key={pergunta} className="py-5">

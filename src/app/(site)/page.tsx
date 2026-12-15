@@ -15,7 +15,7 @@ export default function Inicio() {
     <>
       <section className="relative isolate bg-linear-to-tr from-indigo-forte via-indigo-forte to-indigo-fundo">
         <Horizonte />
-        <div className="relative mx-auto min-h-[640px] max-w-6xl px-6 pt-16 pb-72 md:min-h-[680px] md:pt-24">
+        <div className="relative mx-auto min-h-[712px] max-w-6xl px-6 pt-34 pb-72 md:min-h-[752px] md:pt-42">
           <h1 className="max-w-2xl text-5xl leading-[1.05] font-bold text-balance text-white md:text-7xl">
             Proteção pra seguir viagem.
           </h1>
@@ -34,10 +34,10 @@ export default function Inicio() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <h2 className="max-w-xl text-4xl font-bold text-balance">O que todo plano já inclui</h2>
+        <h2 className="revelar max-w-xl text-4xl font-bold text-balance">O que todo plano já inclui</h2>
         <ul className="mt-12 grid gap-x-12 gap-y-9 sm:grid-cols-2">
           {COBERTURAS.map(({ titulo, texto }) => (
-            <li key={titulo} className="border-t-3 border-indigo pt-5">
+            <li key={titulo} className="revelar border-t-3 border-indigo pt-5">
               <h3 className="text-2xl font-bold">{titulo}</h3>
               <p className="mt-2 text-grafite">{texto}</p>
             </li>
@@ -47,7 +47,7 @@ export default function Inicio() {
 
       <section className="bg-areia">
         <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-          <h2 className="max-w-xl text-4xl font-bold text-balance">Três valores, sem letra miúda</h2>
+          <h2 className="revelar max-w-xl text-4xl font-bold text-balance">Três valores, sem letra miúda</h2>
           <p className="mt-4 mb-12 max-w-lg text-lg text-grafite">
             É tudo o que você precisa entender para comparar uma proposta.
           </p>
@@ -56,10 +56,10 @@ export default function Inicio() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <h2 className="text-4xl font-bold">Escolha pelo seu dia a dia</h2>
+        <h2 className="revelar text-4xl font-bold">Escolha pelo seu dia a dia</h2>
         <ul className="mt-10 divide-y divide-linha border-y border-linha">
           {listarPlanos().map((plano) => (
-            <li key={plano.id}>
+            <li key={plano.id} className="revelar">
               <Link
                 href={`/planos#${plano.id}`}
                 className="group grid gap-1 py-7 md:grid-cols-[1fr_2fr_auto] md:items-baseline md:gap-8"

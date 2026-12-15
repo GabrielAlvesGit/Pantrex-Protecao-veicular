@@ -6,7 +6,7 @@ const TERMOS = [
 
 export function Glossario() {
   return (
-    <dl className="grid gap-px overflow-hidden rounded-cartao border border-linha bg-linha md:grid-cols-3">
+    <dl className="revelar grid gap-px overflow-hidden rounded-cartao border border-linha bg-linha md:grid-cols-3">
       {TERMOS.map(({ nome, quando, texto }) => (
         <div key={nome} className="bg-papel p-7">
           <dt>

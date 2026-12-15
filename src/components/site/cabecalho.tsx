@@ -3,42 +3,48 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { PAGINAS } from "./paginas";
 
+function ouvirRolagem(avisar: () => void) {
+  window.addEventListener("scroll", avisar, { passive: true });
+  return () => window.removeEventListener("scroll", avisar);
+}
+
+/** Transparente sobre a capa da página; branco depois de rolar ou com o menu aberto. */
 export function Cabecalho() {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
-
-  const links = (classe: string) =>
-    PAGINAS.map(({ href, nome }) => (
-      <li key={href}>
-        <Link
-          href={href}
-          onClick={() => setAberto(false)}
-          aria-current={caminho === href ? "page" : undefined}
-          className={`${classe} aria-[current=page]:text-indigo-forte`}
-        >
-          {nome}
-        </Link>
-      </li>
-    ));
+  const rolou = useSyncExternalStore(ouvirRolagem, () => window.scrollY > 8, () => false);
+  const solido = rolou || aberto;
 
   return (
     <header
-      className="sticky top-0 z-20 border-b border-linha bg-papel"
+      data-solido={solido || undefined}
+      className="cabecalho group/cabecalho fixed inset-x-0 top-0 z-20 border-b border-transparent text-white data-solido:border-linha data-solido:bg-papel data-solido:text-noite"
       onKeyDown={(e) => e.key === "Escape" && setAberto(false)}
     >
       <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-6">
-        <Link href="/" aria-label="Pantrex, página inicial" onClick={() => setAberto(false)}>
-          <Image src="/marca/logo.svg" alt="" width={154} height={36} priority unoptimized />
+        <Link href="/" aria-label="Pantrex, página inicial" onClick={() => setAberto(false)} className="relative">
+          <Image src="/marca/logo.svg" alt="" width={154} height={36} priority unoptimized
+            className="suave opacity-0 group-data-solido/cabecalho:opacity-100" />
+          <Image src="/marca/logo-claro.svg" alt="" width={154} height={36} priority unoptimized
+            className="suave absolute inset-0 group-data-solido/cabecalho:opacity-0" />
         </Link>
 
         <nav aria-label="Principal" className="hidden md:block">
           <ul className="flex gap-9">
-            {links(
-              "block border-b-3 border-transparent py-2 font-medium hover:text-indigo-forte aria-[current=page]:border-sol",
-            )}
+            {PAGINAS.map(({ href, nome }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={caminho === href ? "page" : undefined}
+                  className="relative block py-2 font-medium after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-sol after:transition-transform after:duration-(--duracao) after:ease-(--curva) hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 group-data-solido/cabecalho:aria-[current=page]:text-indigo-forte"
+                >
+                  {nome}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
 
@@ -47,17 +53,35 @@ export function Cabecalho() {
           aria-expanded={aberto}
           aria-controls="menu-celular"
           onClick={() => setAberto(!aberto)}
-          className="min-h-11 rounded-full border border-linha px-5 font-semibold md:hidden"
+          className="min-h-11 rounded-full border border-current px-5 font-semibold md:hidden"
         >
           {aberto ? "Fechar" : "Menu"}
         </button>
       </div>
 
-      {aberto && (
-        <nav id="menu-celular" aria-label="Principal" className="border-t border-linha md:hidden">
-          <ul className="px-6 py-3">{links("block py-3.5 text-lg font-medium")}</ul>
+      <div
+        id="menu-celular"
+        inert={!aberto}
+        className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-(--duracao) ease-(--curva) data-aberto:grid-rows-[1fr] md:hidden"
+        data-aberto={aberto || undefined}
+      >
+        <nav aria-label="Principal" className="overflow-hidden">
+          <ul className="border-t border-linha px-6 py-3">
+            {PAGINAS.map(({ href, nome }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={() => setAberto(false)}
+                  aria-current={caminho === href ? "page" : undefined}
+                  className="block py-3.5 text-lg font-medium aria-[current=page]:text-indigo-forte"
+                >
+                  {nome}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
-      )}
+      </div>
     </header>
   );
 }
