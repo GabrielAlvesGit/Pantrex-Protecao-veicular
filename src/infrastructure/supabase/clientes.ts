@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { cookieOptions } from "./cookies";
 
 function ambiente(nome: string, valor: string | undefined): string {
   if (!valor) throw new Error(`Falta a variável ${nome}`);
@@ -15,6 +16,7 @@ export async function clienteDaSessao() {
   const loja = await cookies();
   const chave = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   return createServerClient(url(), ambiente("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", chave), {
+    cookieOptions,
     cookies: {
       getAll: () => loja.getAll(),
       setAll: (novos) => {

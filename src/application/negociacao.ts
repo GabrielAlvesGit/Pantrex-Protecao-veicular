@@ -40,12 +40,16 @@ export const regraDoMovimento = z
   })
   .refine((m) => m.para !== "perdida" || (m.motivo?.length ?? 0) >= 2, { path: ["motivo"], message: "Escreva o motivo da perda." });
 
+// Tudo isso fica guardado no retrato da cotação: sem limite, caberia qualquer coisa nele
+const id = z.string().max(80);
+const poucos = (planos: object) => Object.keys(planos).length <= 50;
+
 /** O que a tela de cotação manda. O preço não está aqui: ele é sempre calculado no servidor. */
 export const regraDosAjustes = z.object({
-  data: z.string(),
-  base: z.string(),
-  plano: z.string().nullable(),
-  adicionais: z.record(z.string(), z.array(z.string())),
-  adesoes: z.record(z.string(), z.number().int().min(0).max(100_000_00)),
+  data: id,
+  base: id,
+  plano: id.nullable(),
+  adicionais: z.record(id, z.array(id).max(50)).refine(poucos),
+  adesoes: z.record(id, z.number().int().min(0).max(100_000_00)).refine(poucos),
   cupom_pct: z.number().nullable(),
 });

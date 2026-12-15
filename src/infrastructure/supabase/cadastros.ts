@@ -56,14 +56,22 @@ export async function criarUsuario({ senha, ...perfil }: DadosDoUsuario & { senh
   }
 }
 
+/** O perfil muda antes do login. Se o login recusar (e-mail repetido, senha fraca), o perfil volta. */
 export async function atualizarUsuario(id: string, { senha, ...perfil }: DadosDoUsuario & { senha: string }) {
+  const banco = await clienteDaSessao();
+  const antes = await banco.from("perfis").select("nome, email, whatsapp, papel, base_id, ativo").eq("id", id).single();
+  if (antes.error) throw new ErroDoBanco(antes.error.code, antes.error.message);
+  const gravado = await banco.from("perfis").update(perfil).eq("id", id).select("id");
+  if (gravado.error) throw new ErroDoBanco(gravado.error.code, gravado.error.message);
+  if (!gravado.data.length) throw new ErroDoBanco("P0002", "perfil não encontrado");
+
   const { error } = await clienteSecreto().auth.admin.updateUserById(id, {
     email: perfil.email,
     email_confirm: true,
     ...(senha ? { password: senha } : {}),
   });
-  if (error) throw new ErroDoBanco(error.code ?? "", error.message);
-  const gravado = await (await clienteDaSessao()).from("perfis").update(perfil).eq("id", id).select("id");
-  if (gravado.error) throw new ErroDoBanco(gravado.error.code, gravado.error.message);
-  if (!gravado.data.length) throw new ErroDoBanco("P0002", "perfil não encontrado");
+  if (error) {
+    await banco.from("perfis").update(antes.data).eq("id", id);
+    throw new ErroDoBanco(error.code ?? "", error.message);
+  }
 }

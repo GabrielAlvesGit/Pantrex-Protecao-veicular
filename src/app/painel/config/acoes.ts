@@ -149,10 +149,11 @@ export async function salvarUsuario(_: Retorno, f: FormData): Promise<Retorno> {
   });
   if (erros) return { erros };
   try {
-    const { bases } = await lerConfiguracao();
+    const [{ bases }, perfis] = await Promise.all([lerConfiguracao(), listarPerfis()]);
     if (!bases.some((b) => b.id === dados.base_id)) return { erros: { base_id: "Escolha a base." } };
+    if (perfis.some((p) => p.email === dados.email && p.id !== id)) return { erros: { email: "Já existe um usuário com esse e-mail." } };
     if (id) {
-      if (!(await listarPerfis()).some((p) => p.id === id)) return { erro: "Usuário desconhecido." };
+      if (!perfis.some((p) => p.id === id)) return { erro: "Usuário desconhecido." };
       await atualizarUsuario(id, dados);
     } else {
       await criarUsuario(dados);
