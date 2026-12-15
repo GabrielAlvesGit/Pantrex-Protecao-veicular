@@ -94,7 +94,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* O sol como estrada, na página inicial. O carro chega girando com a curva. */
+/* O sol como estrada, na página inicial, com o mesmo visual esfumado do amanhecer. O carro chega girando com a curva. */
 @utility horizonte {
   position: absolute;
   top: calc(100% - 11rem);
@@ -103,9 +103,21 @@
   aspect-ratio: 1;
   margin-left: calc(max(150vw, 80rem) / -2);
   border-radius: 50%;
-  background: var(--color-aurora);
-  border-top: 0.5rem solid var(--color-sol);
-  box-shadow: 0 0 9rem 2rem color-mix(in oklab, var(--color-ceu) 75%, transparent);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -12.5%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+      circle closest-side,
+      var(--color-aurora) 0 78%,
+      var(--color-sol) 80%,
+      color-mix(in oklab, var(--color-ceu) 70%, transparent) 83%,
+      transparent 98%
+    );
+  }
 
   @media (width >= 48rem) {
     top: calc(100% - 15rem);

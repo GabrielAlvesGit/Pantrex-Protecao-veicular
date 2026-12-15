@@ -4,7 +4,7 @@
  * Automático: links, botões, campos e <details>.
  * Páginas:    <TransicaoDePagina> no template.tsx da área.
  * classe "suave":   anima cor, opacidade e posição de qualquer elemento.
- * classe "revelar": o elemento aparece ao entrar na tela durante a rolagem.
+ * Rolagem:    componente <AoRolar>.
  */
 :root {
   --duracao: 280ms;
@@ -47,6 +47,48 @@
   z-index: 10;
 }
 
+.banner-topo {
+  view-transition-name: banner-topo;
+}
+
+.banner-inicio {
+  view-transition-name: banner-inicio;
+}
+
+.banner-texto {
+  view-transition-name: banner-texto;
+}
+
+/* O fundo dos banners fica parado entre as páginas; só as letras animam */
+::view-transition-group(banner-topo),
+::view-transition-group(banner-inicio) {
+  z-index: 1;
+}
+
+::view-transition-group(banner-texto) {
+  z-index: 2;
+}
+
+::view-transition-old(banner-topo),
+::view-transition-old(banner-inicio) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(banner-topo),
+::view-transition-new(banner-inicio) {
+  animation: none;
+  height: 100%;
+}
+
+::view-transition-old(banner-texto) {
+  animation: some 160ms ease-in both;
+}
+
+::view-transition-new(banner-texto) {
+  animation: surge 420ms var(--curva) 90ms both;
+}
+
 ::view-transition-old(.pagina-sai) {
   animation: some 160ms ease-in both;
 }
@@ -84,15 +126,6 @@
 
   details[open]::details-content {
     height: auto;
-  }
-
-  /* Sem suporte do navegador, o conteúdo simplesmente já está lá */
-  @supports (animation-timeline: view()) {
-    .revelar {
-      animation: surge linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
   }
 }
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AoRolar } from "@/components/site/ao-rolar";
 import { Glossario } from "@/components/site/glossario";
+import { PassosComScroll, type Passo } from "@/components/site/passos-com-scroll";
 import { TituloDaPagina } from "@/components/site/titulo-da-pagina";
 
 export const metadata: Metadata = {
@@ -8,11 +10,31 @@ export const metadata: Metadata = {
   description: "Da conversa com o vendedor à proposta no seu celular.",
 };
 
-const PASSOS = [
-  { titulo: "Conte sobre o veículo", texto: "Marca, modelo, ano e o estado onde ele circula. A placa pode ficar para depois." },
-  { titulo: "Compare os planos", texto: "O vendedor mostra o preço de cada um e o que muda entre eles." },
-  { titulo: "Ajuste ao que você precisa", texto: "Dá para somar adicionais, como mais dias de carro reserva ou cobertura maior para terceiros." },
-  { titulo: "Receba a proposta no celular", texto: "Chega por um link, sem senha e sem instalar nada. Ela vale por 7 dias." },
+const PASSOS: readonly Passo[] = [
+  {
+    etapa: "Seu veículo",
+    titulo: "Conte sobre o veículo",
+    texto: "Marca, modelo, ano e o estado onde ele circula. A placa pode ficar para depois.",
+    detalhe: "Com esses dados já consultamos a tabela FIPE e conferimos na hora se o modelo tem cobertura.",
+  },
+  {
+    etapa: "Planos e valores",
+    titulo: "Compare os planos",
+    texto: "O vendedor mostra o preço de cada um e o que muda entre eles.",
+    detalhe: "Você enxerga mensalidade, adesão e participação lado a lado, sem surpresa no fechamento.",
+  },
+  {
+    etapa: "Personalização",
+    titulo: "Ajuste ao que você precisa",
+    texto: "Dá para somar adicionais, como mais dias de carro reserva ou cobertura maior para terceiros.",
+    detalhe: "Cada adicional mostra exatamente quanto acrescenta na mensalidade antes de você confirmar.",
+  },
+  {
+    etapa: "Proposta no celular",
+    titulo: "Receba a proposta no celular",
+    texto: "Chega por um link, sem senha e sem instalar nada. Ela vale por 7 dias.",
+    detalhe: "Se a tabela mudar depois do envio, o valor combinado na sua proposta continua garantido dentro do prazo.",
+  },
 ];
 
 const DUVIDAS = [
@@ -26,41 +48,30 @@ export default function ComoFunciona() {
     <>
       <TituloDaPagina titulo="Como funciona">Da primeira conversa à proposta no seu celular.</TituloDaPagina>
 
-      <ol className="mx-auto max-w-6xl px-6 py-16 md:py-24">
-        {PASSOS.map(({ titulo, texto }, i) => (
-          <li key={titulo} className="revelar relative grid grid-cols-[3.5rem_1fr] gap-5 pb-12 last:pb-0 md:gap-8">
-            {i < PASSOS.length - 1 && <span aria-hidden="true" className="absolute top-14 bottom-0 left-7 border-l-2 border-ceu" />}
-            <span className="grid size-14 place-items-center rounded-full border-4 border-indigo font-titulo text-xl font-bold">
-              {i + 1}
-            </span>
-            <div className="pt-2">
-              <h2 className="text-2xl font-bold">{titulo}</h2>
-              <p className="mt-2 max-w-xl text-lg text-grafite">{texto}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <PassosComScroll passos={PASSOS} />
 
-      <section className="bg-areia">
+      <section className="bg-areia/50 border-y border-linha/50">
         <div className="mx-auto max-w-6xl px-6 py-20">
-          <h2 className="revelar mb-10 text-4xl font-bold">O que você paga</h2>
+          <AoRolar as="h2" className="mb-10 text-4xl font-bold">O que você paga</AoRolar>
           <Glossario />
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="revelar text-4xl font-bold">Dúvidas comuns</h2>
+        <AoRolar as="h2" className="text-4xl font-bold">Dúvidas comuns</AoRolar>
         <div className="mt-8 max-w-3xl divide-y divide-linha border-y border-linha">
-          {DUVIDAS.map(({ pergunta, resposta }) => (
-            <details key={pergunta} className="py-5">
+          {DUVIDAS.map(({ pergunta, resposta }, i) => (
+            <AoRolar as="details" key={pergunta} atraso={i * 70} className="py-5">
               <summary className="cursor-pointer text-lg font-semibold">{pergunta}</summary>
               <p className="mt-3 text-grafite">{resposta}</p>
-            </details>
+            </AoRolar>
           ))}
         </div>
-        <Link href="/planos" className="mt-10 inline-block rounded-full bg-indigo-forte px-7 py-3.5 font-semibold text-white hover:bg-indigo-fundo">
-          Conhecer os planos
-        </Link>
+        <AoRolar atraso={120}>
+          <Link href="/planos" className="mt-10 inline-block rounded-full bg-indigo-forte px-7 py-3.5 font-semibold text-white hover:bg-indigo-fundo">
+            Conhecer os planos
+          </Link>
+        </AoRolar>
       </section>
     </>
   );
