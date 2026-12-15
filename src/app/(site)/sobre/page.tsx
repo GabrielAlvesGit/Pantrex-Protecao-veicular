@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { TituloDaPagina } from "@/components/site/titulo-da-pagina";
-import { listarRegionais } from "@/infrastructure/dados/catalogo";
+import { listarRegionais } from "@/infrastructure/supabase/catalogo";
 
 export const metadata: Metadata = {
   title: "Sobre nós",
@@ -14,7 +14,7 @@ const COMPROMISSOS = [
   { titulo: "O combinado vale", texto: "A proposta enviada não muda, mesmo que a tabela de preços mude no dia seguinte." },
 ];
 
-export default function Sobre() {
+export default async function Sobre() {
   return (
     <>
       <TituloDaPagina titulo="Sobre nós">
@@ -49,7 +49,7 @@ export default function Sobre() {
       <section className="mx-auto max-w-6xl px-6 py-20">
         <h2 className="revelar text-4xl font-bold">Onde atendemos</h2>
         <dl className="mt-10 divide-y divide-linha border-y border-linha">
-          {listarRegionais().map(({ id, nome, ufs }) => (
+          {(await listarRegionais()).map(({ id, nome, ufs }) => (
             <div key={id} className="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:items-baseline">
               <dt className="font-titulo text-xl font-bold">{nome}</dt>
               <dd className="text-lg text-grafite">{ufs.join(", ")}</dd>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Glossario } from "@/components/site/glossario";
 import { Horizonte } from "@/components/site/horizonte";
-import { listarPlanos } from "@/infrastructure/dados/catalogo";
+import { listarPlanos } from "@/infrastructure/supabase/catalogo";
 
 const COBERTURAS = [
   { titulo: "Roubo, furto e perda total", texto: "100% da tabela FIPE." },
@@ -10,7 +10,7 @@ const COBERTURAS = [
   { titulo: "Assistência 24h", texto: "Guincho, pane seca e pane elétrica." },
 ];
 
-export default function Inicio() {
+export default async function Inicio() {
   return (
     <>
       <section className="relative isolate bg-linear-to-tr from-indigo-forte via-indigo-forte to-indigo-fundo min-h-dvh">
@@ -58,7 +58,7 @@ export default function Inicio() {
       <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <h2 className="revelar text-4xl font-bold">Escolha pelo seu dia a dia</h2>
         <ul className="mt-10 divide-y divide-linha border-y border-linha">
-          {listarPlanos().map((plano) => (
+          {(await listarPlanos()).map((plano) => (
             <li key={plano.id} className="revelar">
               <Link
                 href={`/planos#${plano.id}`}
