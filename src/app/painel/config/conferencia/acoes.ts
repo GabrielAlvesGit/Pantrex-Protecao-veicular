@@ -4,7 +4,9 @@ import { conferirCasos, lerCasos, type CasoConferido } from "@/application/confe
 import { fontesDePreco } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
 
-export async function conferirColados(_: unknown, f: FormData): Promise<{ erro?: string; casos?: CasoConferido[] }> {
+export type Resposta = { erro?: string; casos?: CasoConferido[] };
+
+export async function conferirColados(f: FormData): Promise<Resposta> {
   await exigirSessao("admin");
   const lido = lerCasos(String(f.get("json") ?? "").trim());
   if ("erro" in lido) return lido;

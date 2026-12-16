@@ -67,3 +67,6 @@ export const ESTADOS: Record<string, string> = {
 /** "Carro reserva +30" → "carro_reserva_30", para o id de um cadastro novo */
 export const criarId = (nome: string) =>
   nome.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60);
+
+/** O JSON comum troca NaN por null, e um valor mal digitado passaria por campo em branco. Aqui ele vai como texto, e o servidor recusa. */
+export const emJson = (valor: unknown) => JSON.stringify(valor, (_, v) => (Number.isNaN(v) ? "inválido" : v));

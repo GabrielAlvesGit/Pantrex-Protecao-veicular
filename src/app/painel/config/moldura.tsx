@@ -5,6 +5,7 @@ import { Aviso } from "@/components/ui/aviso";
 import { Botao, BotaoLink } from "@/components/ui/botao";
 import { Dialogo } from "@/components/ui/dialogo";
 import { useFormulario } from "@/components/ui/formulario";
+import { tentar } from "@/components/ui/toast";
 import type { Retorno } from "@/lib/formulario";
 import { excluir } from "./acoes";
 
@@ -45,7 +46,7 @@ function Excluir({ cadastro, id, nome, consequencia }: { cadastro: string; id: s
         {erro && <Aviso tom="perigo" className="mt-4">{erro}</Aviso>}
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Botao estilo="secundario" onClick={() => setAberto(false)}>Manter</Botao>
-          <Botao estilo="perigo" ocupado={excluindo} onClick={() => iniciar(async () => setErro((await excluir(cadastro, id))?.erro ?? ""))}>
+          <Botao estilo="perigo" ocupado={excluindo} onClick={() => iniciar(async () => setErro((await tentar(() => excluir(cadastro, id))).erro ?? ""))}>
             Excluir
           </Botao>
         </div>

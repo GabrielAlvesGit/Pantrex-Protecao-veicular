@@ -7,7 +7,7 @@ import { Botao } from "@/components/ui/botao";
 import { CampoDinheiro, Entrada, Opcoes, Selecao } from "@/components/ui/campo";
 import { conferirTabela, proximaFaixa } from "@/domain/tabela";
 import type { Categoria, Faixa, Plano, Regional, TabelaDePrecos } from "@/domain/tipos";
-import { dataBr, reais } from "@/lib/formato";
+import { dataBr, emJson, reais } from "@/lib/formato";
 import { salvar } from "./acoes";
 import { Moldura } from "./moldura";
 
@@ -70,7 +70,7 @@ export function FormularioDaTabela({ tabela, nova, regionais, categorias, planos
           <input
             type="hidden"
             name="json"
-            value={JSON.stringify({
+            value={emJson({
               regional, vigente_de: de, vigente_ate: ate || null, adesao_padrao_centavos: adesao,
               faixas: faixas.map((f) => ({ ...f, linha: undefined })),
             })}

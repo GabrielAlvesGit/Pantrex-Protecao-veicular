@@ -5,11 +5,12 @@ import type { CasoConferido } from "@/application/conferencia";
 import { Aviso } from "@/components/ui/aviso";
 import { Botao } from "@/components/ui/botao";
 import { AreaDeTexto } from "@/components/ui/campo";
-import { conferirColados } from "./acoes";
+import { tentar } from "@/components/ui/toast";
+import { conferirColados, type Resposta } from "./acoes";
 
 export function ColarCasos({ exemplo }: { exemplo: string }) {
   const [json, setJson] = useState("");
-  const [{ erro, casos }, conferir, conferindo] = useActionState(conferirColados, {});
+  const [{ erro, casos }, conferir, conferindo] = useActionState((_: Resposta, dados: FormData): Promise<Resposta> => tentar(() => conferirColados(dados)), {});
   return (
     <>
       <form

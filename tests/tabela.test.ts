@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { regraDaTabela } from "@/application/configuracao";
 import { conferirTabela, proximaFaixa } from "@/domain/tabela";
 import type { Faixa, TabelaDePrecos } from "@/domain/tipos";
-import { dataBr, reais } from "@/lib/formato";
+import { dataBr, emJson, reais } from "@/lib/formato";
 import { dados } from "./apoio";
 
 const textos = { reais, data: dataBr };
@@ -18,6 +19,15 @@ const conferir = (t: TabelaDePrecos) => conferirTabela(t, dados, textos);
 describe("conferência da tabela de preços", () => {
   it("as seis tabelas reais passam sem erro", () => {
     for (const t of dados.tabelas) expect(conferir(t).erros, t.id).toEqual([]);
+  });
+
+  it("valor mal digitado é recusado, e não vira campo em branco", () => {
+    const enviar = (f: Partial<Faixa>) => regraDaTabela.safeParse(JSON.parse(emJson(tabela([faixa(0, 100, f)])))).success;
+    expect(enviar({})).toBe(true);
+    expect(enviar({ adesao_centavos: null })).toBe(true);
+    expect(enviar({ adesao_centavos: NaN })).toBe(false);
+    expect(enviar({ mensalidades: { essencial: NaN } })).toBe(false);
+    expect(enviar({ participacao: { tipo: "percentual", bps: NaN } })).toBe(false);
   });
 
   it("faixas encostadas não geram aviso", () => {
