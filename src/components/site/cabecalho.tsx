@@ -26,7 +26,7 @@ export function Cabecalho() {
     >
       <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-6">
         <Link href="/" aria-label="Pantrex, página inicial" onClick={() => setAberto(false)} className="relative">
-          <Image src="/marca/logo.svg" alt="" width={154} height={36} priority unoptimized
+          <Image src="/marca/logo.svg" alt="" width={154} height={36} unoptimized
             className="suave opacity-0 group-data-solido/cabecalho:opacity-100" />
           <Image src="/marca/logo-claro.svg" alt="" width={154} height={36} priority unoptimized
             className="suave absolute inset-0 group-data-solido/cabecalho:opacity-0" />
@@ -48,6 +48,7 @@ export function Cabecalho() {
             <li>
               <Link
                 href="/painel"
+                prefetch={false}
                 className="flex min-h-11 items-center rounded-full border border-current px-6 font-semibold hover:bg-white hover:text-noite group-data-solido/cabecalho:hover:border-noite group-data-solido/cabecalho:hover:bg-noite group-data-solido/cabecalho:hover:text-white"
               >
                 Entrar
@@ -88,7 +89,7 @@ export function Cabecalho() {
               </li>
             ))}
             <li className="border-t border-linha pt-4 pb-2">
-              <Link href="/painel" className="flex min-h-11 items-center justify-center rounded-full bg-noite font-semibold text-white">
+              <Link href="/painel" prefetch={false} className="flex min-h-11 items-center justify-center rounded-full bg-noite font-semibold text-white">
                 Entrar
               </Link>
             </li>

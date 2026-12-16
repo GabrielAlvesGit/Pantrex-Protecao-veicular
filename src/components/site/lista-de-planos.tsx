@@ -64,7 +64,7 @@ export function ListaDePlanos({ planos }: { planos: PlanoResumo[] }) {
                     aria-hidden="true"
                     className="mt-2 w-40 overflow-hidden rounded-2xl border border-linha bg-papel shadow-sm md:hidden"
                   >
-                    <Image src={foto} alt="" width={320} height={240} className="aspect-4/3 w-full object-cover" />
+                    <Image src={foto} alt="" width={160} height={120} className="aspect-4/3 w-full object-cover" />
                   </span>
                 )}
               </Link>
@@ -91,8 +91,8 @@ export function ListaDePlanos({ planos }: { planos: PlanoResumo[] }) {
                 key={plano.id}
                 src={foto}
                 alt=""
-                width={320}
-                height={240}
+                width={160}
+                height={120}
                 className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
                   ativo.indice === indice ? "opacity-100" : "opacity-0"
                 }`}

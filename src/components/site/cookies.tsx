@@ -43,7 +43,7 @@ export function Cookies() {
 
   return (
     <div
-      className="fixed right-5 bottom-5 z-30 flex flex-col items-end gap-3"
+      className="fixed right-5 bottom-5 z-30"
       onKeyDown={(e) => e.key === "Escape" && setEscolhido(false)}
     >
       {aberto && (
@@ -51,7 +51,7 @@ export function Cookies() {
           id="caixa-cookies"
           role="dialog"
           aria-label="Aviso de cookies"
-          className="w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-linha bg-papel p-5 text-noite shadow-xl"
+          className="absolute right-0 bottom-full mb-3 w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-linha bg-papel p-5 text-noite shadow-xl"
         >
           <h2 className="font-titulo text-lg font-bold">Cookies</h2>
           <p className="mt-2 text-sm leading-relaxed text-grafite">

@@ -10,6 +10,9 @@ const CABECALHOS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: { formats: ["image/avif", "image/webp"] },
+  // O estilo vai junto com a página: em rede lenta, a primeira pintura não espera mais um arquivo
+  experimental: { inlineCss: true },
   headers: async () => [
     { source: "/:path*", headers: CABECALHOS },
     // O endereço da proposta é a chave dela: não sai no Referer
