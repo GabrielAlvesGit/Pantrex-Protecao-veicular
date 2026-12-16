@@ -16,16 +16,16 @@ export function Moldura({ acao, voltar, exclusao, impedido, children }: {
   impedido?: boolean;
   children: (erros: Record<string, string>) => ReactNode;
 }) {
-  const { retorno, erros, enviando, form } = useFormulario(acao);
+  const { erros, enviando, form } = useFormulario(acao);
   // Erro de item dentro de uma lista não tem um campo só para aparecer
   const gerais = [...new Set(Object.entries(erros).flatMap(([campo, mensagem]) => (campo.includes(".") ? [mensagem] : [])))];
 
   return (
     <form {...form} className="space-y-8">
       <div className="space-y-8 rounded-cartao border border-linha bg-papel p-5 md:p-8">{children(erros)}</div>
-      {(retorno.erro || gerais.length > 0) && <Aviso tom="perigo">{[retorno.erro, ...gerais].filter(Boolean).join(" ")}</Aviso>}
+      {gerais.length > 0 && <Aviso tom="perigo">{gerais.join(" ")}</Aviso>}
       <div className="flex flex-wrap items-center gap-3 border-t border-linha pt-6">
-        <Botao type="submit" ocupado={enviando} disabled={impedido}>Salvar</Botao>
+        <Botao type="submit" icone="visto" ocupado={enviando} disabled={impedido}>Salvar</Botao>
         <BotaoLink estilo="secundario" href={voltar}>Cancelar</BotaoLink>
         {exclusao && <Excluir {...exclusao} />}
       </div>
@@ -39,7 +39,7 @@ function Excluir({ cadastro, id, nome, consequencia }: { cadastro: string; id: s
   const [excluindo, iniciar] = useTransition();
   return (
     <div className="sm:ml-auto">
-      <Botao estilo="perigo" onClick={() => setAberto(true)}>Excluir</Botao>
+      <Botao estilo="perigo" icone="excluir" onClick={() => setAberto(true)}>Excluir</Botao>
       <Dialogo aberto={aberto} titulo={`Excluir ${nome}?`} aoFechar={() => setAberto(false)}>
         <p>{consequencia}</p>
         {erro && <Aviso tom="perigo" className="mt-4">{erro}</Aviso>}

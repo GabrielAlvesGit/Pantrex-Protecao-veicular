@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./transicoes.css";
+@import "./listas.css";
 
 /* Marca Pantrex. Toda cor, fonte e raio do sistema sai daqui. */
 @theme {

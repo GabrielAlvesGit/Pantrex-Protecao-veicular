@@ -97,6 +97,17 @@
   animation: surge 420ms var(--curva) 90ms both;
 }
 
+.toast {
+  animation: chega 320ms var(--curva);
+}
+
+@keyframes chega {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+
 @keyframes some {
   to {
     opacity: 0;

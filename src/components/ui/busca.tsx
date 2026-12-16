@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { normalizar } from "@/domain/motor/basico";
+import { Icone, type NomeDoIcone } from "./icone";
 
 export interface ItemDaBusca {
   code: string;
@@ -10,32 +11,104 @@ export interface ItemDaBusca {
 
 const LIMITE = 80;
 
-/** Lista longa em que se acha digitando: marcas e modelos. Vale para mouse, dedo e teclado. */
-export function Busca({
-  rotulo, itens, escolhido, aoEscolher, carregando, disabled, erro, dica,
-}: {
+interface Comum {
   rotulo: string;
+  icone?: NomeDoIcone;
+  erro?: string;
+  dica?: string;
+  disabled?: boolean;
+}
+
+/** Lista longa em que se acha digitando: marcas e modelos da FIPE. Só vale o que está na lista. */
+export function Busca({ itens, escolhido, aoEscolher, carregando, dica, ...comum }: Comum & {
   itens: ItemDaBusca[];
   escolhido: ItemDaBusca | null;
   aoEscolher: (item: ItemDaBusca) => void;
   carregando?: boolean;
-  disabled?: boolean;
-  erro?: string;
-  dica?: string;
+}) {
+  const [digitado, setDigitado] = useState<string | null>(null);
+  return (
+    <CampoComLista
+      {...comum}
+      dica={carregando ? "Buscando…" : dica}
+      itens={itens}
+      aberta={digitado !== null && !carregando}
+      texto={digitado ?? escolhido?.name ?? ""}
+      filtro={digitado ?? ""}
+      vazio="Nada com esse nome. Se não achar, digite à mão."
+      nota={digitado === "" && escolhido ? `Escolhido: ${escolhido.name}` : undefined}
+      aoAbrir={() => setDigitado((d) => d ?? "")}
+      aoFechar={() => setDigitado(null)}
+      aoDigitar={setDigitado}
+      aoEscolher={(item) => {
+        setDigitado(null);
+        aoEscolher(item);
+      }}
+    />
+  );
+}
+
+/** Texto livre com sugestões: dá para escolher da lista ou escrever o que não está nela. */
+export function Sugestoes({ name, valor, aoMudar, opcoes, ...comum }: Comum & {
+  name: string;
+  valor: string;
+  aoMudar: (valor: string) => void;
+  opcoes: string[];
+  ajuda?: string;
+}) {
+  const [aberta, setAberta] = useState(false);
+  const [filtro, setFiltro] = useState("");
+  return (
+    <CampoComLista
+      {...comum}
+      name={name}
+      itens={opcoes.map((o) => ({ code: o, name: o }))}
+      aberta={aberta}
+      texto={valor}
+      filtro={filtro}
+      vazio={`“${valor}” não está na lista. Pode seguir assim mesmo.`}
+      aoAbrir={() => {
+        setFiltro(""); // Ao abrir, mostra todas, mesmo com uma já escolhida
+        setAberta(true);
+      }}
+      aoFechar={() => setAberta(false)}
+      aoDigitar={(texto) => {
+        aoMudar(texto);
+        setFiltro(texto);
+        setAberta(true);
+      }}
+      aoEscolher={(item) => {
+        aoMudar(item.name);
+        setAberta(false);
+      }}
+    />
+  );
+}
+
+/** O campo e a lista que abre embaixo dele. Vale para mouse, dedo e teclado. */
+function CampoComLista({ rotulo, icone, erro, ajuda, dica, disabled, name, itens, aberta: pediu, texto, filtro, vazio, nota, aoAbrir, aoFechar, aoDigitar, aoEscolher }: Comum & {
+  ajuda?: string;
+  name?: string;
+  itens: ItemDaBusca[];
+  aberta: boolean;
+  texto: string;
+  filtro: string;
+  vazio: string;
+  nota?: string;
+  aoAbrir: () => void;
+  aoFechar: () => void;
+  aoDigitar: (texto: string) => void;
+  aoEscolher: (item: ItemDaBusca) => void;
 }) {
   const id = useId();
-  const [digitado, setDigitado] = useState<string | null>(null);
   const [ativo, setAtivo] = useState(0);
-  const aberta = digitado !== null && !disabled && !carregando;
+  const aberta = pediu && !disabled;
 
-  const palavras = (digitado ?? "").split(/\s+/).map(normalizar).filter(Boolean);
+  const palavras = filtro.split(/\s+/).map(normalizar).filter(Boolean);
   const achados = aberta ? itens.filter((i) => palavras.every((p) => normalizar(i.name).includes(p))) : [];
   const visiveis = achados.slice(0, LIMITE);
+  const embaixo = erro ?? (aberta ? nota : undefined) ?? ajuda;
 
-  const escolher = (item: ItemDaBusca) => {
-    setDigitado(null);
-    aoEscolher(item);
-  };
   const andar = (passo: number) => {
     const proximo = Math.min(Math.max(ativo + passo, 0), visiveis.length - 1);
     setAtivo(proximo);
@@ -43,82 +116,86 @@ export function Busca({
   };
 
   return (
-    <div className="relative">
-      <label htmlFor={id} className="mb-1.5 block font-medium">
+    <div>
+      <label htmlFor={id} className="mb-1.5 flex items-center gap-1.5 font-medium">
+        {icone && <Icone nome={icone} className="size-4 text-indigo" />}
         {rotulo}
       </label>
-      <input
-        id={id}
-        role="combobox"
-        aria-expanded={aberta}
-        aria-controls={`${id}-lista`}
-        aria-activedescendant={aberta && visiveis.length ? `${id}-${ativo}` : undefined}
-        aria-autocomplete="list"
-        aria-invalid={erro ? true : undefined}
-        aria-describedby={erro ? `${id}-erro` : undefined}
-        autoComplete="off"
-        disabled={disabled}
-        placeholder={carregando ? "Buscando…" : dica}
-        value={digitado ?? escolhido?.name ?? ""}
-        onFocus={(e) => {
-          setDigitado("");
-          setAtivo(0);
-          e.currentTarget.scrollIntoView({ block: "nearest" });
-        }}
-        onClick={() => setDigitado((d) => d ?? "")}
-        onBlur={() => setDigitado(null)}
-        onChange={(e) => {
-          setDigitado(e.target.value);
-          setAtivo(0);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            if (aberta) andar(e.key === "ArrowDown" ? 1 : -1);
-            else setDigitado("");
-          } else if (e.key === "Enter" && aberta) {
-            e.preventDefault();
-            const item = visiveis[ativo];
-            if (item) escolher(item);
-          } else if (e.key === "Escape") {
-            setDigitado(null);
-          }
-        }}
-        className="min-h-11 w-full rounded-campo border border-[#8f919b] bg-papel px-3 placeholder:text-grafite hover:border-indigo aria-invalid:border-perigo disabled:bg-areia disabled:text-grafite"
-      />
-      {digitado === "" && escolhido && aberta && <p className="mt-1.5 text-sm text-grafite">Escolhido: {escolhido.name}</p>}
-      {erro && !aberta && (
-        <p id={`${id}-erro`} className="mt-1.5 text-sm font-medium text-perigo">
-          {erro}
+      <div className="relative">
+        <input
+          id={id}
+          name={name}
+          role="combobox"
+          aria-expanded={aberta}
+          aria-controls={`${id}-lista`}
+          aria-activedescendant={aberta && visiveis.length ? `${id}-${ativo}` : undefined}
+          aria-autocomplete="list"
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={embaixo ? `${id}-nota` : undefined}
+          autoComplete="off"
+          disabled={disabled}
+          placeholder={dica}
+          value={texto}
+          onFocus={(e) => {
+            aoAbrir();
+            setAtivo(0);
+            e.currentTarget.scrollIntoView({ block: "nearest" });
+          }}
+          onClick={() => aberta || aoAbrir()}
+          onBlur={aoFechar}
+          onChange={(e) => {
+            aoDigitar(e.target.value);
+            setAtivo(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              if (aberta) andar(e.key === "ArrowDown" ? 1 : -1);
+              else aoAbrir();
+            } else if (e.key === "Enter" && aberta) {
+              e.preventDefault();
+              const item = visiveis[ativo];
+              if (item) aoEscolher(item);
+              else aoFechar();
+            } else if (e.key === "Escape") {
+              aoFechar();
+            }
+          }}
+          className="min-h-11 w-full rounded-campo border border-[#8f919b] bg-papel bg-(image:--seta) bg-size-[1.25rem] bg-position-[right_0.75rem_center] bg-no-repeat pr-10 pl-3 placeholder:text-grafite hover:border-indigo aria-invalid:border-perigo disabled:bg-nevoa disabled:text-grafite"
+        />
+        {aberta && (
+          <ul
+            id={`${id}-lista`}
+            role="listbox"
+            aria-label={`Opções de ${rotulo}`}
+            className="lista-aberta absolute inset-x-0 top-full z-10 max-h-72 overflow-y-auto scrollbar-thin"
+          >
+            {visiveis.map((item, i) => (
+              <li
+                key={item.code}
+                id={`${id}-${i}`}
+                role="option"
+                aria-selected={i === ativo}
+                // mousedown chega antes do blur, que fecharia a lista
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  aoEscolher(item);
+                }}
+                onMouseEnter={() => setAtivo(i)}
+                className="flex min-h-10 cursor-pointer items-center rounded-lg px-3 py-2 aria-selected:bg-ceu-claro aria-selected:text-indigo-fundo"
+              >
+                {item.name}
+              </li>
+            ))}
+            {achados.length > LIMITE && <li className="px-3 py-2 text-sm text-grafite">Digite mais um pouco para ver os outros {achados.length - LIMITE}.</li>}
+            {achados.length === 0 && <li className="px-3 py-2 text-grafite">{vazio}</li>}
+          </ul>
+        )}
+      </div>
+      {embaixo && (
+        <p id={`${id}-nota`} className={`mt-1.5 text-sm ${erro ? "font-medium text-perigo" : "text-grafite"}`}>
+          {embaixo}
         </p>
-      )}
-      {aberta && (
-        <ul
-          id={`${id}-lista`}
-          role="listbox"
-          aria-label={rotulo}
-          className="absolute inset-x-0 z-10 mt-1 max-h-72 overflow-y-auto rounded-campo border border-linha bg-papel py-1 shadow-[0_12px_32px_rgb(22_25_41/0.16)]"
-        >
-          {visiveis.map((item, i) => (
-            <li
-              key={item.code}
-              id={`${id}-${i}`}
-              role="option"
-              aria-selected={i === ativo}
-              // mousedown chega antes do blur, que fecharia a lista
-              onMouseDown={(e) => {
-                e.preventDefault();
-                escolher(item);
-              }}
-              onMouseEnter={() => setAtivo(i)}
-              className="flex min-h-11 cursor-pointer items-center px-3 py-2 aria-selected:bg-ceu-claro aria-selected:text-indigo-fundo"
-            >
-              {item.name}
-            </li>
-          ))}
-          {achados.length > LIMITE && <li className="px-3 py-2 text-sm text-grafite">Digite mais um pouco para ver os outros {achados.length - LIMITE}.</li>}
-          {achados.length === 0 && <li className="px-3 py-2 text-grafite">Nada com esse nome. Se não achar, digite à mão.</li>}
-        </ul>
       )}
     </div>
   );

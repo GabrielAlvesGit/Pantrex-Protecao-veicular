@@ -2,19 +2,20 @@
 
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { lerReais, valorParaCampo } from "@/lib/formato";
-import { Icone } from "./icone";
+import { ComIcone, Icone, type NomeDoIcone } from "./icone";
 
 interface Moldura {
   rotulo: string;
   erro?: string;
   ajuda?: ReactNode;
   opcional?: boolean;
+  icone?: NomeDoIcone;
   /** Esconde o rótulo de quem vê, não de quem ouve: só para tabelas */
   rotuloOculto?: boolean;
 }
 
 const CAIXA =
-  "w-full min-h-11 rounded-campo border border-[#8f919b] bg-papel px-3 text-noite placeholder:text-grafite hover:border-indigo aria-invalid:border-perigo disabled:bg-areia disabled:text-grafite";
+  "w-full min-h-11 rounded-campo border border-[#8f919b] bg-papel px-3 text-noite placeholder:text-grafite hover:border-indigo aria-invalid:border-perigo disabled:bg-nevoa disabled:text-grafite";
 
 function useMoldura({ erro, ajuda }: Moldura, id?: string) {
   const gerado = useId();
@@ -26,12 +27,15 @@ function useMoldura({ erro, ajuda }: Moldura, id?: string) {
   };
 }
 
-function ComMoldura({ id, rotulo, erro, ajuda, opcional, rotuloOculto, className, children }: Moldura & { id: string; className?: string; children: ReactNode }) {
+function ComMoldura({ id, rotulo, erro, ajuda, opcional, icone, rotuloOculto, className, children }: Moldura & { id: string; className?: string; children: ReactNode }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className={rotuloOculto ? "sr-only" : "mb-1.5 block font-medium"}>
-        {rotulo}
-        {opcional && <span className="font-normal text-grafite"> (opcional)</span>}
+      <label htmlFor={id} className={rotuloOculto ? "sr-only" : "mb-1.5 flex items-center gap-1.5 font-medium"}>
+        {icone && <Icone nome={icone} className="size-4 text-indigo" />}
+        <span>
+          {rotulo}
+          {opcional && <span className="font-normal text-grafite"> (opcional)</span>}
+        </span>
       </label>
       {children}
       {(erro || ajuda) && (
@@ -43,10 +47,10 @@ function ComMoldura({ id, rotulo, erro, ajuda, opcional, rotuloOculto, className
   );
 }
 
-export function Entrada({ rotulo, erro, ajuda, opcional, rotuloOculto, className, ...input }: Moldura & ComponentProps<"input">) {
+export function Entrada({ rotulo, erro, ajuda, opcional, icone, rotuloOculto, className, ...input }: Moldura & ComponentProps<"input">) {
   const ligacao = useMoldura({ rotulo, erro, ajuda }, input.id);
   return (
-    <ComMoldura {...{ rotulo, erro, ajuda, opcional, rotuloOculto, className }} id={ligacao.id}>
+    <ComMoldura {...{ rotulo, erro, ajuda, opcional, icone, rotuloOculto, className }} id={ligacao.id}>
       <input {...input} {...ligacao} className={CAIXA} />
     </ComMoldura>
   );
@@ -63,10 +67,10 @@ export function CampoDeBusca({ rotulo, className = "", ...input }: { rotulo: str
   );
 }
 
-export function Selecao({ rotulo, erro, ajuda, opcional, rotuloOculto, className, children, ...select }: Moldura & ComponentProps<"select">) {
+export function Selecao({ rotulo, erro, ajuda, opcional, icone, rotuloOculto, className, children, ...select }: Moldura & ComponentProps<"select">) {
   const ligacao = useMoldura({ rotulo, erro, ajuda }, select.id);
   return (
-    <ComMoldura {...{ rotulo, erro, ajuda, opcional, rotuloOculto, className }} id={ligacao.id}>
+    <ComMoldura {...{ rotulo, erro, ajuda, opcional, icone, rotuloOculto, className }} id={ligacao.id}>
       <select {...select} {...ligacao} className={CAIXA}>
         {children}
       </select>
@@ -74,10 +78,10 @@ export function Selecao({ rotulo, erro, ajuda, opcional, rotuloOculto, className
   );
 }
 
-export function AreaDeTexto({ rotulo, erro, ajuda, opcional, rotuloOculto, className, ...area }: Moldura & ComponentProps<"textarea">) {
+export function AreaDeTexto({ rotulo, erro, ajuda, opcional, icone, rotuloOculto, className, ...area }: Moldura & ComponentProps<"textarea">) {
   const ligacao = useMoldura({ rotulo, erro, ajuda }, area.id);
   return (
-    <ComMoldura {...{ rotulo, erro, ajuda, opcional, rotuloOculto, className }} id={ligacao.id}>
+    <ComMoldura {...{ rotulo, erro, ajuda, opcional, icone, rotuloOculto, className }} id={ligacao.id}>
       <textarea rows={3} {...area} {...ligacao} className={`${CAIXA} py-2.5`} />
     </ComMoldura>
   );
@@ -88,7 +92,7 @@ export function AreaDeTexto({ rotulo, erro, ajuda, opcional, rotuloOculto, class
  * Entrega centavos em aoMudar e, no formulário, o texto digitado em `name`.
  */
 export function CampoDinheiro({
-  rotulo, erro, ajuda, opcional, rotuloOculto, className, centavos, aoMudar, ...input
+  rotulo, erro, ajuda, opcional, icone, rotuloOculto, className, centavos, aoMudar, ...input
 }: Moldura & Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange"> & {
   centavos?: number | null;
   aoMudar?: (centavos: number | null, texto: string) => void;
@@ -105,7 +109,7 @@ export function CampoDinheiro({
   const problema = erro ?? (invalido ? "Digite um valor em reais, como 1.500,00." : undefined);
   const ligacao = useMoldura({ rotulo, erro: problema, ajuda }, input.id);
   return (
-    <ComMoldura {...{ rotulo, ajuda, opcional, rotuloOculto, className }} erro={problema} id={ligacao.id}>
+    <ComMoldura {...{ rotulo, ajuda, opcional, icone, rotuloOculto, className }} erro={problema} id={ligacao.id}>
       <div className="relative">
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-grafite">R$</span>
         <input
@@ -134,9 +138,10 @@ export function CampoDinheiro({
 
 /** Escolha entre poucas opções, todas à vista. */
 export function Opcoes<T extends string>({
-  rotulo, nome, valor, opcoes, aoMudar, className,
+  rotulo, icone, nome, valor, opcoes, aoMudar, className,
 }: {
   rotulo: string;
+  icone?: NomeDoIcone;
   nome: string;
   valor: T;
   opcoes: { valor: T; nome: string }[];
@@ -145,7 +150,7 @@ export function Opcoes<T extends string>({
 }) {
   return (
     <fieldset className={className}>
-      <legend className="mb-1.5 font-medium">{rotulo}</legend>
+      <legend className="mb-1.5 font-medium">{icone ? <ComIcone nome={icone}>{rotulo}</ComIcone> : rotulo}</legend>
       <div className="inline-flex max-w-full flex-wrap gap-1 rounded-campo bg-ceu-claro p-1">
         {opcoes.map((o) => (
           <label

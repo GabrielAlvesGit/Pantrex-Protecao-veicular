@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Aviso } from "@/components/ui/aviso";
 import { Botao } from "@/components/ui/botao";
 import { AreaDeTexto } from "@/components/ui/campo";
 import { Dialogo } from "@/components/ui/dialogo";
 import { Icone } from "@/components/ui/icone";
+import { fazer, tentar } from "@/components/ui/toast";
 import { ETAPAS, ORDEM_DAS_ETAPAS, type Etapa } from "@/domain/negociacao";
 import type { Retorno } from "@/lib/formulario";
 
@@ -28,7 +28,7 @@ export function MotivoDaPerda({ cliente, aberto, aoFechar, aoConfirmar }: {
           const motivo = String(new FormData(e.currentTarget).get("motivo")).trim();
           if (motivo.length < 2) return setErro("Escreva o motivo da perda.");
           iniciar(async () => {
-            const r = await aoConfirmar(motivo);
+            const r = await tentar(() => aoConfirmar(motivo));
             const problema = r.erro ?? r.erros?.motivo ?? "";
             setErro(problema);
             if (!problema) aoFechar();
@@ -39,7 +39,7 @@ export function MotivoDaPerda({ cliente, aberto, aoFechar, aoConfirmar }: {
         <AreaDeTexto rotulo="Motivo" name="motivo" maxLength={300} autoFocus placeholder="Achou a adesão alta, fechou com outra empresa…" erro={erro || undefined} />
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Botao estilo="secundario" onClick={aoFechar}>Cancelar</Botao>
-          <Botao type="submit" ocupado={enviando}>Marcar como perdida</Botao>
+          <Botao type="submit" icone="perdida" ocupado={enviando}>Marcar como perdida</Botao>
         </div>
       </form>
     </Dialogo>
@@ -55,7 +55,6 @@ export function MoverEtapa({ negociacao, cliente, etapa, mover, compacto }: {
   compacto?: boolean;
 }) {
   const [perdendo, setPerdendo] = useState(false);
-  const [erro, setErro] = useState("");
   const [movendo, iniciar] = useTransition();
   return (
     <>
@@ -81,7 +80,7 @@ export function MoverEtapa({ negociacao, cliente, etapa, mover, compacto }: {
           onChange={(e) => {
             const para = e.target.value as Etapa;
             if (para === "perdida") return setPerdendo(true);
-            iniciar(async () => setErro((await mover(negociacao, para)).erro ?? ""));
+            iniciar(async () => void (await fazer(() => mover(negociacao, para), `${cliente} foi para ${ETAPAS[para]}.`)));
           }}
           className={
             compacto
@@ -92,7 +91,6 @@ export function MoverEtapa({ negociacao, cliente, etapa, mover, compacto }: {
           {ORDEM_DAS_ETAPAS.map((e) => <option key={e} value={e}>{ETAPAS[e]}</option>)}
         </select>
       </label>
-      {erro && <Aviso tom="perigo" className="mt-2">{erro}</Aviso>}
       <MotivoDaPerda cliente={cliente} aberto={perdendo} aoFechar={() => setPerdendo(false)} aoConfirmar={(motivo) => mover(negociacao, "perdida", motivo)} />
     </>
   );

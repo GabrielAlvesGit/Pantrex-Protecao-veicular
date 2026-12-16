@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Aviso } from "@/components/ui/aviso";
+import { Toasts } from "@/components/ui/toast";
 import { obterSessao } from "@/infrastructure/supabase/sessao";
 import { FormularioDeEntrada } from "./formulario";
 
@@ -34,6 +35,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
           <FormularioDeEntrada volta={typeof volta === "string" ? volta : ""} />
         </div>
       </div>
+      <Toasts />
     </main>
   );
 }

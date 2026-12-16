@@ -1,0 +1,92 @@
+/*
+ * A lista que abre embaixo de um campo é a mesma em todo o sistema.
+ *
+ * <select>: o navegador que deixa estilizar (Chrome e Edge) usa este visual; os outros abrem a lista deles.
+ * <Busca> e <Sugestoes>: usam a classe "lista-aberta".
+ */
+:root {
+  --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234453e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+@layer components {
+  .lista-aberta {
+    margin-block: 0.5rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-linha);
+    border-radius: var(--radius-cartao);
+    background: var(--color-papel);
+    color: var(--color-noite);
+    box-shadow: 0 16px 40px rgb(22 25 41 / 0.16);
+  }
+}
+
+@layer base {
+  @supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+
+    select {
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    select::picker-icon {
+      content: "";
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      background: var(--seta) center / contain no-repeat;
+      transition: rotate var(--duracao) var(--curva);
+    }
+
+    select:open::picker-icon {
+      rotate: 180deg;
+    }
+
+    ::picker(select) {
+      margin-block: 0.5rem;
+      padding: 0.375rem;
+      min-width: max(anchor-size(self-inline), 11rem);
+      max-height: 20rem;
+      border: 1px solid var(--color-linha);
+      border-radius: var(--radius-cartao);
+      background: var(--color-papel);
+      color: var(--color-noite);
+      font: 400 1rem / 1.4 var(--font-texto);
+      box-shadow: 0 16px 40px rgb(22 25 41 / 0.16);
+      scrollbar-width: thin;
+    }
+
+    option {
+      min-height: 2.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      align-items: center;
+      white-space: normal;
+      cursor: pointer;
+    }
+
+    option:hover,
+    option:focus-visible {
+      outline: none;
+      background: var(--color-ceu-claro);
+      color: var(--color-indigo-fundo);
+    }
+
+    option:checked {
+      color: var(--color-indigo-fundo);
+      font-weight: 600;
+    }
+
+    option::checkmark {
+      order: 1;
+      margin-left: auto;
+      color: var(--color-indigo-forte);
+    }
+  }
+}
