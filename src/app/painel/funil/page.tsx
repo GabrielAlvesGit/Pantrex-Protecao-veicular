@@ -2,16 +2,26 @@ import type { Metadata } from "next";
 import { Pagina } from "@/components/painel/pagina";
 import { Vazio } from "@/components/ui/aviso";
 import { BotaoLink } from "@/components/ui/botao";
+import { somarDias } from "@/domain/motor/basico";
 import { ETAPAS_ABERTAS } from "@/domain/negociacao";
 import { listarNegociacoes } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
 import { hojeEmSaoPaulo } from "@/lib/formato";
 import { mover } from "../negociacoes/acoes";
-import { Quadro } from "./quadro";
+import { Quadro, type Situacao } from "./quadro";
 
 export const metadata: Metadata = { title: "Funil" };
 
 const ENCERRADAS = 50;
+
+const AVISAR_ANTES = 2;
+
+function situacaoDe(cotacao: { status: string; valida_ate: string | null } | undefined, hoje: string): Situacao {
+  if (!cotacao) return "sem_cotacao";
+  if (cotacao.status === "fora_da_tabela" || !cotacao.valida_ate) return "fora";
+  if (cotacao.valida_ate < hoje) return "vencida";
+  return cotacao.valida_ate <= somarDias(hoje, AVISAR_ANTES) ? "vencendo" : "valendo";
+}
 
 export default async function Funil() {
   const perfil = await exigirSessao();
@@ -25,11 +35,12 @@ export default async function Funil() {
 
   return (
     <Pagina
+      cheia
       titulo="Funil"
       descricao={
         vendas.length === ENCERRADAS || perdidas.length === ENCERRADAS
           ? `Vendas e perdidas mostram as ${ENCERRADAS} mais recentes.`
-          : "Troque a etapa na lista de cada cartão. No computador, também dá para arrastar."
+          : "Arraste o cartão para a etapa certa ou use o botão Mover."
       }
     >
       {negociacoes.length === 0 ? (
@@ -51,8 +62,7 @@ export default async function Funil() {
               vendedor: perfil.papel === "admin" ? (n.vendedor?.nome ?? null) : null,
               mensalidade: ultima?.mensalidade_centavos ?? null,
               validaAte: ultima?.valida_ate ?? null,
-              vencida: Boolean(ultima?.valida_ate && ultima.valida_ate < hoje),
-              foraDaTabela: ultima?.status === "fora_da_tabela",
+              situacao: situacaoDe(ultima, hoje),
             };
           })}
         />

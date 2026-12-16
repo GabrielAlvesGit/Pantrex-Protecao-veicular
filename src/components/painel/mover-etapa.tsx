@@ -5,6 +5,7 @@ import { Aviso } from "@/components/ui/aviso";
 import { Botao } from "@/components/ui/botao";
 import { AreaDeTexto } from "@/components/ui/campo";
 import { Dialogo } from "@/components/ui/dialogo";
+import { Icone } from "@/components/ui/icone";
 import { ETAPAS, ORDEM_DAS_ETAPAS, type Etapa } from "@/domain/negociacao";
 import type { Retorno } from "@/lib/formulario";
 
@@ -58,8 +59,22 @@ export function MoverEtapa({ negociacao, cliente, etapa, mover, compacto }: {
   const [movendo, iniciar] = useTransition();
   return (
     <>
-      <label className={compacto ? "block" : "flex flex-wrap items-center gap-3"}>
-        <span className={compacto ? "sr-only" : "font-medium"}>{compacto ? `Etapa de ${cliente}` : "Etapa"}</span>
+      <label
+        className={
+          compacto
+            ? "suave relative flex min-h-8 items-center gap-1 rounded-full border border-linha px-2 text-sm font-medium lg:text-xs text-indigo-forte hover:border-indigo has-focus-visible:outline-3 has-focus-visible:outline-sol max-lg:min-h-11 max-lg:px-4"
+            : "flex flex-wrap items-center gap-3"
+        }
+      >
+        {compacto ? (
+          <>
+            <span aria-hidden="true">{movendo ? "Movendo…" : "Mover"}</span>
+            <Icone nome="mover" className="size-4" />
+            <span className="sr-only">Etapa de {cliente}</span>
+          </>
+        ) : (
+          <span className="font-medium">Etapa</span>
+        )}
         <select
           value={etapa}
           disabled={movendo}
@@ -68,7 +83,11 @@ export function MoverEtapa({ negociacao, cliente, etapa, mover, compacto }: {
             if (para === "perdida") return setPerdendo(true);
             iniciar(async () => setErro((await mover(negociacao, para)).erro ?? ""));
           }}
-          className={`min-h-11 rounded-campo border border-[#8f919b] bg-papel px-3 font-medium hover:border-indigo disabled:opacity-55 ${compacto ? "w-full" : ""}`}
+          className={
+            compacto
+              ? "absolute inset-0 w-full cursor-pointer opacity-0" // A lista do próprio aparelho abre por cima do botão
+              : "min-h-11 rounded-campo border border-[#8f919b] bg-papel px-3 font-medium hover:border-indigo disabled:opacity-55"
+          }
         >
           {ORDEM_DAS_ETAPAS.map((e) => <option key={e} value={e}>{ETAPAS[e]}</option>)}
         </select>
