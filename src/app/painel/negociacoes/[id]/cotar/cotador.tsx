@@ -36,7 +36,8 @@ export function Cotador({
   const [ajustes, setAjustes] = useState(ajustesIniciais);
   const [calculo, setCalculo] = useState(calculoInicial);
   const [recado, setRecado] = useState("");
-  const [adesaoIlegivel, setAdesaoIlegivel] = useState<string | null>(null);
+  /** Planos com a adesão escrita de um jeito que não é valor */
+  const [ilegiveis, setIlegiveis] = useState<string[]>([]);
   const [calculando, iniciarCalculo] = useTransition();
   const [gerando, iniciarGeracao] = useTransition();
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -98,6 +99,8 @@ export function Cotador({
   const escolhido = planos.find((p) => p.selecionado);
   const destaques = new Set(planos.flatMap((p) => p.servicos).filter((s) => !planos.every((p) => p.servicos.includes(s))));
   const atualizando = calculando || aguardando;
+  // Só entre os que estão à vista: plano que saiu da comparação não trava o botão
+  const adesaoIlegivel = planos.find((p) => ilegiveis.includes(p.plano))?.nome;
 
   return (
     <div className="pb-40 md:pb-28">
@@ -167,7 +170,7 @@ export function Cotador({
                   adesaoCombinada={ajustes.adesoes[p.plano] ?? null}
                   aoCombinarAdesao={(centavos, texto) => {
                     const ilegivel = centavos === null && texto.trim() !== "";
-                    setAdesaoIlegivel(ilegivel ? p.nome : null);
+                    setIlegiveis((atuais) => [...atuais.filter((x) => x !== p.plano), ...(ilegivel ? [p.plano] : [])]);
                     if (ilegivel) return;
                     const resto = semChave(ajustes.adesoes, p.plano);
                     mudar({ adesoes: centavos === null ? resto : { ...resto, [p.plano]: centavos } }, 500);
@@ -203,7 +206,7 @@ export function Cotador({
               estilo="destaque"
               icone="cotacoes"
               ocupado={gerando}
-              disabled={atualizando || adesaoIlegivel !== null}
+              disabled={atualizando || adesaoIlegivel !== undefined}
               onClick={gravar}
               className="max-sm:w-full"
             >
