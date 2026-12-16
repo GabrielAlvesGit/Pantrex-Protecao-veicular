@@ -5,21 +5,21 @@ import { TituloDaPagina } from "@/components/site/titulo-da-pagina";
 
 export const metadata: Metadata = {
   title: "Política de cookies",
-  description: "Como os cookies e preferências locais funcionam neste site de demonstração.",
+  description: "O que a Pantrex guarda no seu navegador e para quê.",
 };
 
 const CATEGORIAS = [
   {
-    titulo: "Cookies essenciais e de sessão",
-    status: "Sempre ativos",
+    titulo: "Cookie de login",
+    status: "Só para quem entra no sistema",
     texto:
-      "Necessários para manter a sessão autenticada no painel interno e lembrar a preferência escolhida no aviso de cookies do navegador.",
+      "Mantém aberta a sessão de vendedores e administradores. O login vale até 3 dias, e nenhum script da página consegue ler. Quem só visita o site não recebe esse cookie.",
   },
   {
-    titulo: "Cookies de análise (demonstrativo)",
-    status: "Controlado pelo aviso",
+    titulo: "Lembrança da sua escolha",
+    status: "Só se você aceitar",
     texto:
-      "Em um ambiente de produção, aceitar essa categoria habilitaria o Google Analytics para medir acessos e páginas mais visitadas. Neste projeto, a opção é apenas ilustrativa e não envia dados a serviços externos.",
+      "Ao aceitar o aviso, o navegador guarda essa resposta, e ele não aparece de novo. A informação fica no seu aparelho e não é enviada para ninguém.",
   },
 ];
 
@@ -27,7 +27,7 @@ export default function PoliticaDeCookies() {
   return (
     <>
       <TituloDaPagina titulo="Política de cookies">
-        Entenda o que guardamos no navegador e como funciona o controle demonstrativo de consentimento.
+        O que guardamos no seu navegador e para quê. Não usamos cookies de propaganda nem de medição.
       </TituloDaPagina>
 
       <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
@@ -54,8 +54,8 @@ export default function PoliticaDeCookies() {
         <div className="mx-auto max-w-6xl px-6 py-16 md:py-20">
           <AoRolar as="h2" className="text-3xl font-bold">Como alterar sua escolha</AoRolar>
           <AoRolar as="p" atraso={80} className="mt-4 max-w-2xl text-lg leading-relaxed text-ceu">
-            Você pode clicar no ícone circular de cookies no canto inferior direito a qualquer momento para aceitar ou
-            recusar novamente, ou limpar os dados de navegação nas configurações do seu navegador.
+            Toque no ícone de cookies, no canto inferior direito, e em “Esquecer minha escolha”. Limpar os dados de
+            navegação do aparelho tem o mesmo efeito.
           </AoRolar>
           <AoRolar className="mt-8" atraso={140}>
             <Link

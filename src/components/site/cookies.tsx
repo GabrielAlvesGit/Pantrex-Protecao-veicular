@@ -3,99 +3,91 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
-type Escolha = "aceito" | "recusado" | null;
-const CHAVE = "pantrex-cookies-demo";
+const CHAVE = "pantrex-cookies";
 
 function ouvirArmazenamento(avisar: () => void) {
   window.addEventListener("storage", avisar);
-  window.addEventListener("pantrex-cookies", avisar);
+  window.addEventListener(CHAVE, avisar);
   return () => {
     window.removeEventListener("storage", avisar);
-    window.removeEventListener("pantrex-cookies", avisar);
+    window.removeEventListener(CHAVE, avisar);
   };
 }
 
-function lerEscolha(): Escolha {
+function jaAceitou(): boolean {
   try {
-    const valor = window.localStorage.getItem(CHAVE);
-    return valor === "aceito" || valor === "recusado" ? valor : null;
+    return window.localStorage.getItem(CHAVE) === "aceito";
   } catch {
-    return null;
+    return false;
   }
 }
 
-/** Círculo discreto no canto da tela com aviso demonstrativo de cookies. */
+/** Aviso de cookies. Quem aceita não vê de novo; quem fecha sem aceitar vê na próxima visita. */
 export function Cookies() {
-  const [aberto, setAberto] = useState(true);
-  const escolha = useSyncExternalStore(ouvirArmazenamento, lerEscolha, () => null);
+  // null: a pessoa ainda não mexeu, e quem decide é o que está guardado
+  const [escolhido, setEscolhido] = useState<boolean | null>(null);
+  // No servidor não dá para saber: começa fechado, para não piscar na tela de quem já aceitou
+  const aceito = useSyncExternalStore(ouvirArmazenamento, jaAceitou, () => true);
+  const aberto = escolhido ?? !aceito;
 
-  function responder(valor: Exclude<Escolha, null>) {
+  function guardar(aceitar: boolean) {
     try {
-      window.localStorage.setItem(CHAVE, valor);
-      window.dispatchEvent(new Event("pantrex-cookies"));
+      if (aceitar) window.localStorage.setItem(CHAVE, "aceito");
+      else window.localStorage.removeItem(CHAVE);
+      window.dispatchEvent(new Event(CHAVE));
     } catch {
-      // Ambiente sem armazenamento local apenas fecha a caixa
+      // Navegador sem armazenamento: só fecha, e o aviso volta na próxima visita
     }
-    setAberto(false);
+    setEscolhido(false);
   }
 
   return (
     <div
       className="fixed right-5 bottom-5 z-30 flex flex-col items-end gap-3"
-      onKeyDown={(e) => e.key === "Escape" && setAberto(false)}
+      onKeyDown={(e) => e.key === "Escape" && setEscolhido(false)}
     >
       {aberto && (
         <div
           id="caixa-cookies"
           role="dialog"
-          aria-label="Preferências de cookies"
+          aria-label="Aviso de cookies"
           className="w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-linha bg-papel p-5 text-noite shadow-xl"
         >
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="font-titulo text-lg font-bold">Cookies</h2>
-            <button
-              type="button"
-              onClick={() => setAberto(false)}
-              aria-label="Fechar preferências de cookies"
-              className="grid size-7 place-items-center rounded-full text-grafite hover:bg-areia hover:text-noite"
-            >
-              ×
-            </button>
-          </div>
-
+          <h2 className="font-titulo text-lg font-bold">Cookies</h2>
           <p className="mt-2 text-sm leading-relaxed text-grafite">
-            Aviso apenas demonstrativo. Em produção, essa escolha conectaria ao Google Analytics para medir visitas com
-            o seu consentimento.{" "}
+            Usamos só o necessário: manter o login de quem trabalha aqui e, se você aceitar, lembrar desta escolha. Nada
+            acompanha a sua navegação.{" "}
             <Link href="/politica-de-cookies" className="font-semibold text-indigo-forte underline underline-offset-4">
               Política de cookies
             </Link>
-            {" · "}
-            <Link href="/privacidade" className="font-semibold text-indigo-forte underline underline-offset-4">
-              Privacidade
-            </Link>
           </p>
-
-          {escolha && (
-            <p className="mt-3 rounded-lg bg-areia px-3 py-1.5 text-xs font-medium text-noite">
-              Preferência atual: {escolha === "aceito" ? "cookies aceitos" : "cookies recusados"}
-            </p>
-          )}
-
           <div className="mt-4 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => responder("recusado")}
-              className="min-h-9 rounded-full border border-linha px-4 text-sm font-semibold text-noite hover:bg-areia"
-            >
-              Não aceitar
-            </button>
-            <button
-              type="button"
-              onClick={() => responder("aceito")}
-              className="min-h-9 rounded-full bg-indigo-forte px-4 text-sm font-semibold text-white hover:bg-indigo-fundo"
-            >
-              Aceitar
-            </button>
+            {aceito ? (
+              <button
+                type="button"
+                onClick={() => guardar(false)}
+                className="min-h-10 rounded-full border border-linha px-4 text-sm font-semibold hover:border-indigo"
+              >
+                Esquecer minha escolha
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setEscolhido(false)}
+                  className="min-h-10 rounded-full border border-linha px-4 text-sm font-semibold hover:border-indigo"
+                >
+                  Agora não
+                </button>
+                <button
+                  type="button"
+                  onClick={() => guardar(true)}
+                  className="min-h-10 rounded-full bg-indigo-forte px-5 text-sm font-semibold text-white hover:bg-indigo-fundo"
+                >
+                  Aceitar
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -104,8 +96,8 @@ export function Cookies() {
         type="button"
         aria-expanded={aberto}
         aria-controls="caixa-cookies"
-        aria-label="Preferências de cookies"
-        onClick={() => setAberto((atual) => !atual)}
+        aria-label="Aviso de cookies"
+        onClick={() => setEscolhido(!aberto)}
         className="grid size-13 place-items-center rounded-full border border-white/15 bg-noite text-sol shadow-lg hover:bg-indigo-forte hover:text-white"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-current stroke-[1.8]">
