@@ -200,7 +200,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Página inicial rápida | Lighthouse no site publicado em 16/12: 97 e 98 no celular padrão e 88 com 3G. Acessibilidade, práticas e SEO em 100 | ✅ |
 | ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ✅ |
 | ✅ | Cabeçalho em vidro da segunda seção em diante | No site publicado, nas páginas públicas. Falta o ajuste na página Sobre nós (F12) | ✅ |
-| ✅ | Dois vídeos com voz e legenda, um do vendedor e um do administrador | 1 min 55 s cada, em 1920x1080, gravados no site publicado. Ficam fora do repositório, pelo tamanho | ✅ |
+| ✅ | Dois vídeos com voz e legenda, um do vendedor e um do administrador | 1 min 55 s cada, em 1920x1080, gravados no site publicado. Abrem pelo fim do [README](../README.md) e pelo alto do PDF do manual | ✅ |
 | ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado. Sem internet, a tela avisa | ✅ |
 | ✅ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. As cores de texto passam no contraste mínimo de 4,5, menos o branco sobre o índigo mais claro da capa (4,4). Só com o teclado dá para entrar, preencher uma negociação e cotar até o botão Gerar | ✅ |
 
