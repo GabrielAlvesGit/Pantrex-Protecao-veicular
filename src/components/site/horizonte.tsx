@@ -1,4 +1,4 @@
-/** A cena da capa: o céu começa ampliado, encolhe até o sol encaixar no lugar e só então o carro chega pela curva. */
+/** A cena da capa: o céu, o sol da marca como estrada e o carro chegando pelo alto da curva. */
 export function Horizonte() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">

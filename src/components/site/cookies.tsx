@@ -43,7 +43,7 @@ export function Cookies() {
 
   return (
     <div
-      className="fixed right-5 bottom-5 z-30"
+      className="depois-da-abertura fixed right-5 bottom-5 z-30"
       onKeyDown={(e) => e.key === "Escape" && setEscolhido(false)}
     >
       {aberto && (

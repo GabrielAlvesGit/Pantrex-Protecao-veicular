@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
+import { useAberturaFeita } from "./capa";
 import { PAGINAS } from "./paginas";
 
 function ouvirRolagem(avisar: () => void) {
@@ -17,11 +18,12 @@ export function Cabecalho() {
   const [aberto, setAberto] = useState(false);
   const rolou = useSyncExternalStore(ouvirRolagem, () => window.scrollY > 8, () => false);
   const solido = rolou || aberto;
+  useAberturaFeita();
 
   return (
     <header
       data-solido={solido || undefined}
-      className="cabecalho group/cabecalho fixed inset-x-0 top-0 z-20 border-b border-transparent text-white data-solido:border-linha data-solido:bg-papel data-solido:text-noite"
+      className="cabecalho depois-da-abertura group/cabecalho fixed inset-x-0 top-0 z-20 border-b border-transparent text-white data-solido:border-linha data-solido:bg-papel data-solido:text-noite"
       onKeyDown={(e) => e.key === "Escape" && setAberto(false)}
     >
       <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-6">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Capa } from "@/components/site/capa";
 import { CoberturasInclusas } from "@/components/site/coberturas-inclusas";
 import { Glossario } from "@/components/site/glossario";
 import { Horizonte } from "@/components/site/horizonte";
@@ -11,10 +12,10 @@ export default async function Inicio() {
 
   return (
     <>
-      <section className="banner-inicio relative isolate bg-linear-to-tr from-indigo from-35% to-indigo-fundo min-h-dvh">
+      <Capa>
         <Horizonte />
         <div className="relative mx-auto min-h-178 max-w-6xl px-6 pt-34 pb-72 md:min-h-188 md:pt-42">
-          <div className="banner-texto">
+          <div className="banner-texto depois-da-abertura">
             <h1 className="max-w-2xl text-5xl leading-[1.05] font-bold text-balance text-white md:text-7xl">
               Proteção pra seguir viagem.
             </h1>
@@ -31,7 +32,7 @@ export default async function Inicio() {
             </div>
           </div>
         </div>
-      </section>
+      </Capa>
 
       <CoberturasInclusas />
 
