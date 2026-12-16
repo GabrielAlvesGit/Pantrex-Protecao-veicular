@@ -17,7 +17,9 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | F2 | Refazer as imagens do manual, que mostram o painel antigo | Alto | Claude |
 | F3 | Enviar a entrega na página do teste: link, repositório, manual, acessos e observações | **Reprova** | Gabriel |
 | F8 | Decidir se cria outro administrador de teste. Cada conta aceita um login por vez, então duas pessoas no mesmo acesso se derrubam | Médio | Gabriel |
-| F9 | Abrir a proposta e o painel em um celular de verdade | Médio | Gabriel |
+| F9 | Abrir a proposta e o painel em um celular de verdade, e mandar uma pelo WhatsApp | Médio | Gabriel |
+| F10 | Decidir se apaga as negociações "Cliente Teste" e "vweve", que aparecem no Início de quem avalia | Baixo | Gabriel |
+| F11 | Seguir o README do zero, em um projeto novo do Supabase | Médio | Gabriel |
 
 ## 1. O que reprova
 
@@ -35,7 +37,7 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | ✅ | Sem tela de mentira nem valor no código | Preços, planos e serviços vêm do banco. Busca no código não achou preço fixo | ✅ |
 | ✅ | Login de verdade | 15 de 15 rotas internas mandam para a entrada quem não entrou | ✅ |
 | ✅ | Nenhuma chave secreta no código | Nenhuma no código nem em todo o histórico do Git. Só o `.env.example` está no repositório | ✅ |
-| ✅ | Commits com o Claude | Todos têm o Claude como coautor: 43 de 43 em 16/12 | ✅ |
+| ✅ | Commits com o Claude | Todos têm o Claude como coautor, conferido no histórico inteiro em 16/12 | ✅ |
 
 ## 2. Visual (0 a 2 pontos cada) e marca
 
@@ -74,6 +76,7 @@ Os quatro pontos de visual dependem de opinião. Por isso ficam para a revisão.
 | ✅ | Combinar a adesão | O valor combinado aparece na proposta, e valor mal digitado segura o botão Gerar | ✅ |
 | ✅ | **Gerar a cotação:** ganha um número | Clique duplo gera uma cotação só | ✅ |
 | ✅ | Vira um retrato que não muda | O banco recusa alterar e apagar, até com a chave do servidor | ✅ |
+| ✅ | Mudar um valor depois não mexe no que já foi cotado | Teste com preço e serviço alterados: a cotação antiga fica igual e a nova sai com o valor novo. Se o preço muda com a tela aberta, o sistema avisa e não grava | ✅ |
 | ✅ | Fora da tabela também grava, sem planos e com o motivo | Teto, ano, modelo sem cobertura e categoria sem faixa | ✅ |
 | ✅ | **Funil:** a negociação anda entre as etapas | Arrastando o cartão e pelo botão Mover | ✅ |
 | ✅ | Etapas: Novo lead, Cotação, Em negociação, Venda e Perdida | As cinco no site publicado. Perdida pede o motivo | ✅ |
@@ -90,7 +93,7 @@ Os quatro pontos de visual dependem de opinião. Por isso ficam para a revisão.
 | ✅ | Adesão e participação | Visto na proposta publicada | ✅ |
 | ✅ | Como falar com o vendedor | Nome, WhatsApp e botão que abre a conversa | ✅ |
 | ✅ | Cabe na tela do celular | Sem rolagem lateral em 390 e 360 px | ✅ |
-| ⬜ | Envio pelo WhatsApp | O link leva ao número certo, com a mensagem pronta. Nenhuma mensagem foi enviada de verdade | ⬜ |
+| ⬜ | Envio pelo WhatsApp | O link leva ao número certo, com a mensagem pronta. Nenhuma mensagem foi enviada de verdade (F9) | ⬜ |
 
 ## 6. Menus
 
@@ -162,7 +165,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | R23 | Adesão combinada de zero para cima, com a original guardada | Teste | ✅ |
 | ✅ | R24 | Mensalidade não é editável | A tela envia só as escolhas. O servidor calcula | ✅ |
 | ✅ | R25 | Vale até a data da cotação + 7 dias | Casos e teste | ✅ |
-| ✅ | R26 | O retrato guarda tudo e nunca muda | Campos vistos no banco publicado e teste | ✅ |
+| ✅ | R26 | O retrato guarda tudo e nunca muda | Campos vistos no banco publicado, teste no banco e teste próprio em `tests/retrato.test.ts` | ✅ |
 
 ## 10. Antes de entregar
 
@@ -180,7 +183,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Do cliente à proposta, e a negociação aparece no funil | Seção 4 | ✅ |
 | ✅ | Todo botão faz alguma coisa | Seção 1 | ✅ |
 | ✅ | A proposta abre sem login, no celular | Seção 5, em tela simulada | ✅ |
-| ⬜ | README com como rodar o projeto | Está [escrito](../README.md). Falta alguém seguir os passos em um projeto novo do Supabase | ⬜ |
+| ⬜ | README com como rodar o projeto | Está [escrito](../README.md). Falta alguém seguir os passos em um projeto novo do Supabase (F11) | ⬜ |
 | ⬜ | O manual no link enviado | Faltam F1 e F2 | ⬜ |
 | ⬜ | Um usuário de teste para cada perfil, no envio | Os usuários existem. Falta informar na página do teste (F3) | ⬜ |
 | ✅ | Observações: o que ficou de fora e as decisões | [Observações da entrega](observacoes.md) | ✅ |
@@ -192,6 +195,8 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Um login por conta: entrar em outro aparelho derruba o anterior | Dois navegadores com a mesma conta | ✅ |
 | ⬜ | O login vale 3 dias | A regra está no banco publicado, conferida em 16/12. Ninguém esperou o prazo passar | ⬜ |
 | ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. O limite fica em 600 pedidos por minuto, com 5 minutos de bloqueio. Uma tela usa no máximo 34 | ✅ |
+| ✅ | Abertura da página inicial: só o sol na tela toda, que recua até o banner | No site publicado, em seis tamanhos de tela. Quem pede menos movimento vê a página pronta | ✅ |
+| ✅ | Página inicial rápida | Lighthouse no site publicado em 16/12: 97 e 98 no celular padrão e 88 com 3G. Acessibilidade, práticas e SEO em 100 | ✅ |
 | ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ⬜ |
 | ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado. Sem internet, a tela avisa | ✅ |
 | ✅ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. As cores de texto passam no contraste mínimo de 4,5, menos o branco sobre o índigo mais claro da capa (4,4). Só com o teclado dá para entrar, preencher uma negociação e cotar até o botão Gerar | ✅ |
@@ -201,6 +206,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 - **Leia primeiro** o [playbook](../data/playbook.md). Se este checklist disser outra coisa, vale o playbook.
 - **Não confie na coluna Feito.** Teste de novo e anote o que viu.
 - **O banco é um só, o publicado.** Rodar na máquina também grava nele. Não apague nem mude preços sem o Gabriel autorizar, e desfaça o que criar.
+- **Mudar um preço muda a Conferência.** Ela calcula com os valores de agora, então os 10 casos deixam de bater até o valor original voltar. As cotações já geradas não mudam.
 - **Vá devagar no site publicado.** Mais de 600 pedidos por minuto bloqueiam o seu IP por 5 minutos.
 - **O tutorial abre sozinho no primeiro login** de cada navegador. Aperte Esc ou toque em Pular para sair.
 - **Use uma conta por vez.** Os testes automáticos também entram com os usuários de teste e derrubam quem estiver usando.
@@ -208,6 +214,6 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | Comando | O que confere |
 | --- | --- |
 | `npm run verificar` | Testes, tipos, lint e build |
-| `npm test` | Só os testes, com os 10 casos, a amostra e as regras de acesso do banco |
+| `npm test` | Só os testes, com os 10 casos, a amostra e as regras de acesso do banco. Grava uma negociação "Teste QA Banco" no banco publicado, que depois precisa ser apagada. O `npm run verificar` também |
 
 Para conferir um caso novo, entre como administrador, abra **Configuração › Conferência** e cole o JSON.
