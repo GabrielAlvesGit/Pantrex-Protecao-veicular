@@ -16,8 +16,6 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | F1 | Deixar o repositório público. Hoje ele responde 404 para quem não entrou no GitHub | **Reprova** | Gabriel |
 | F2 | Refazer as imagens do manual, que mostram o painel antigo | Alto | Claude |
 | F3 | Enviar a entrega na página do teste: link, repositório, manual, acessos e observações | **Reprova** | Gabriel |
-| F6 | Decidir sobre o bloqueio por IP. Navegar usa no máximo 34 pedidos por tela, longe dos 600 por minuto. Um robô que abra cerca de 20 telas por minuto fica 5 minutos sem acesso, e quem avalia pode usar um | Alto | Gabriel |
-| F7 | Decidir o que fazer com as negociações "Teste QA" no banco publicado. Elas enchem o Início e o Funil de quem avalia | Médio | Gabriel |
 | F8 | Decidir se cria outro administrador de teste. Cada conta aceita um login por vez, então duas pessoas no mesmo acesso se derrubam | Médio | Gabriel |
 | F9 | Abrir a proposta e o painel em um celular de verdade | Médio | Gabriel |
 
@@ -31,7 +29,7 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | ✅ | Abre em aba anônima | 7 páginas públicas abertas em um navegador limpo | ✅ |
 | ✅ | O acesso de teste entra | Administrador e vendedor entraram no site publicado | ✅ |
 | ✅ | Do cliente à proposta, sem travar | Caminho inteiro pela tela, do cadastro ao PDF. Voltar e trocar o veículo também funciona | ✅ |
-| ✅ | Os 10 casos batem ao centavo | 10 de 10 na tela de Conferência publicada, nos testes e na calculadora independente | ✅ |
+| ✅ | Os 10 casos batem ao centavo | 10 de 10 digitados na tela do site publicado em 16/12, do cadastro à proposta aberta sem login: preços, adesão, participação, serviços e validade. Também 10 de 10 na Conferência, nos testes e na calculadora independente | ✅ |
 | ✅ | Os casos que não vimos | 322 casos gerados pela calculadora independente batem com o sistema. Em 16/12, mais 18.672 casos novos, sem nenhuma diferença | ✅ |
 | ✅ | Todo botão tem ação | Os 408 botões vistos nas telas têm ação ligada, e 169 links respondem. A Configuração foi testada gravando de verdade | ✅ |
 | ✅ | Sem tela de mentira nem valor no código | Preços, planos e serviços vêm do banco. Busca no código não achou preço fixo | ✅ |
@@ -193,7 +191,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | :---: | --- | --- | :---: |
 | ✅ | Um login por conta: entrar em outro aparelho derruba o anterior | Dois navegadores com a mesma conta | ✅ |
 | ⬜ | O login vale 3 dias | A regra está no banco publicado, conferida em 16/12. Ninguém esperou o prazo passar | ⬜ |
-| ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. Veja F6 | ✅ |
+| ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. O limite fica em 600 pedidos por minuto, com 5 minutos de bloqueio. Uma tela usa no máximo 34 | ✅ |
 | ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ⬜ |
 | ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado. Sem internet, a tela avisa | ✅ |
 | ✅ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. As cores de texto passam no contraste mínimo de 4,5, menos o branco sobre o índigo mais claro da capa (4,4). Só com o teclado dá para entrar, preencher uma negociação e cotar até o botão Gerar | ✅ |
