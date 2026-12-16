@@ -81,7 +81,6 @@ export const regraDoUsuario = z.object({
   whatsapp: z.string().transform(limparCelular).refine((n) => /^\d{10,11}$/.test(n), "Digite o WhatsApp com DDD. Ele aparece na proposta."),
   papel: z.enum(["vendedor", "admin"], "Escolha o perfil."),
   base_id: z.string().min(1, "Escolha a base."),
-  ativo: z.boolean(),
 });
 export const regraDoUsuarioNovo = regraDoUsuario.extend({ senha });
 export const regraDoUsuarioExistente = regraDoUsuario.extend({ senha: z.literal("").or(senha) });

@@ -146,7 +146,6 @@ export async function salvarUsuario(_: Retorno, f: FormData): Promise<Retorno> {
     ...Object.fromEntries(f),
     // O próprio papel não sai daqui, nem por engano: sempre sobra um administrador
     ...(souEu ? { papel: eu.papel } : {}),
-    ativo: true,
   });
   if (erros) return { erros };
   try {
@@ -154,10 +153,8 @@ export async function salvarUsuario(_: Retorno, f: FormData): Promise<Retorno> {
     if (!bases.some((b) => b.id === dados.base_id)) return { erros: { base_id: "Escolha a base." } };
     if (perfis.some((p) => p.email === dados.email && p.id !== id)) return { erros: { email: "Já existe um usuário com esse e-mail." } };
     if (id) {
-      const atual = perfis.find((p) => p.id === id);
-      if (!atual) return { erro: "Usuário desconhecido." };
-      // O acesso muda só na lista: editar os dados de quem está sem acesso não o devolve
-      await atualizarUsuario(id, { ...dados, ativo: atual.ativo });
+      if (!perfis.some((p) => p.id === id)) return { erro: "Usuário desconhecido." };
+      await atualizarUsuario(id, dados);
     } else {
       await criarUsuario(dados);
     }

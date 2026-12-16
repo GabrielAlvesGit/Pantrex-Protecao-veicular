@@ -44,7 +44,7 @@ export async function listarPerfis(): Promise<Perfil[]> {
   return data;
 }
 
-/** Cria o login e o perfil. Se o perfil falhar, desfaz o login para não sobrar conta pela metade. */
+/** Cria o login e o perfil, que já nasce com acesso (padrão do banco). Se o perfil falhar, desfaz o login para não sobrar conta pela metade. */
 export async function criarUsuario({ senha, ...perfil }: DadosDoUsuario & { senha: string }) {
   const banco = clienteSecreto();
   const { data, error } = await banco.auth.admin.createUser({ email: perfil.email, password: senha, email_confirm: true });
@@ -56,7 +56,7 @@ export async function criarUsuario({ senha, ...perfil }: DadosDoUsuario & { senh
   }
 }
 
-/** Sem acesso, o banco para de responder à pessoa na hora (privado.papel). */
+/** Único lugar que muda o acesso: editar os dados nunca o devolve. Sem ele, o banco para de responder na hora (privado.papel). */
 export async function mudarAtivo(id: string, ativo: boolean) {
   const { data, error } = await (await clienteDaSessao()).from("perfis").update({ ativo }).eq("id", id).select("id");
   if (error) throw new ErroDoBanco(error.code, error.message);
@@ -66,7 +66,7 @@ export async function mudarAtivo(id: string, ativo: boolean) {
 /** O perfil muda antes do login. Se o login recusar (e-mail repetido, senha fraca), o perfil volta. */
 export async function atualizarUsuario(id: string, { senha, ...perfil }: DadosDoUsuario & { senha: string }) {
   const banco = await clienteDaSessao();
-  const antes = await banco.from("perfis").select("nome, email, whatsapp, papel, base_id, ativo").eq("id", id).single();
+  const antes = await banco.from("perfis").select("nome, email, whatsapp, papel, base_id").eq("id", id).single();
   if (antes.error) throw new ErroDoBanco(antes.error.code, antes.error.message);
   const gravado = await banco.from("perfis").update(perfil).eq("id", id).select("id");
   if (gravado.error) throw new ErroDoBanco(gravado.error.code, gravado.error.message);
