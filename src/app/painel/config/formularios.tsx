@@ -158,9 +158,10 @@ export function FormularioDoUsuario({ usuario, bases, souEu }: { usuario?: Usuar
         <>
           <Id valor={usuario?.id} />
           <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
-            <Entrada rotulo="Nome" name="nome" autoComplete="off" defaultValue={usuario?.nome} erro={erros.nome} ajuda="Assina a proposta." />
+            <Entrada rotulo="Nome" icone="cliente" name="nome" autoComplete="off" defaultValue={usuario?.nome} erro={erros.nome} ajuda="Assina a proposta." />
             <Entrada
               rotulo="WhatsApp com DDD"
+              icone="telefone"
               name="whatsapp"
               type="tel"
               autoComplete="off"
@@ -169,9 +170,10 @@ export function FormularioDoUsuario({ usuario, bases, souEu }: { usuario?: Usuar
               erro={erros.whatsapp}
               ajuda="O cliente fala com o vendedor por ele."
             />
-            <Entrada rotulo="E-mail" name="email" type="email" autoComplete="off" defaultValue={usuario?.email} erro={erros.email} ajuda="É o login." />
+            <Entrada rotulo="E-mail" icone="email" name="email" type="email" autoComplete="off" defaultValue={usuario?.email} erro={erros.email} ajuda="É o login." />
             <Entrada
               rotulo={usuario ? "Nova senha" : "Senha"}
+              icone="senha"
               opcional={Boolean(usuario)}
               name="senha"
               type="password"
@@ -179,21 +181,15 @@ export function FormularioDoUsuario({ usuario, bases, souEu }: { usuario?: Usuar
               erro={erros.senha}
               ajuda={usuario ? "Deixe em branco para manter a atual." : "Pelo menos 8 caracteres. Passe para a pessoa por um canal seguro."}
             />
-            <Selecao rotulo="Perfil" name="papel" defaultValue={usuario?.papel ?? "vendedor"} disabled={souEu} erro={erros.papel} ajuda={souEu ? "Outro administrador pode mudar o seu perfil." : undefined}>
+            <Selecao rotulo="Perfil" icone="escudo" name="papel" defaultValue={usuario?.papel ?? "vendedor"} disabled={souEu} erro={erros.papel} ajuda={souEu ? "Outro administrador pode mudar o seu perfil." : undefined}>
               <option value="vendedor">Vendedor: vê só as próprias negociações</option>
               <option value="admin">Administrador: vê tudo e configura</option>
             </Selecao>
-            <Selecao rotulo="Base de vendas" name="base_id" defaultValue={usuario?.base_id ?? ""} erro={erros.base_id} ajuda="Define em quais regionais a pessoa cota.">
+            <Selecao rotulo="Base de vendas" icone="bases" name="base_id" defaultValue={usuario?.base_id ?? ""} erro={erros.base_id} ajuda="Define em quais regionais a pessoa cota.">
               <option value="">Escolha a base</option>
               {bases.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
             </Selecao>
           </div>
-          {usuario && !souEu && (
-            <label className="flex min-h-11 max-w-3xl cursor-pointer items-center gap-3">
-              <input type="checkbox" name="ativo" value="sim" defaultChecked={usuario.ativo} className="size-5 accent-indigo-forte" />
-              Acesso ativo. Desmarcado, a pessoa não entra mais, e as negociações dela continuam guardadas.
-            </label>
-          )}
         </>
       )}
     </Moldura>

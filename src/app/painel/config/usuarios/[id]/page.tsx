@@ -14,7 +14,7 @@ export default async function Usuario({ params }: PageProps<"/painel/config/usua
   const usuario = perfis.find((p) => p.id === id);
   if (!usuario && id !== "novo") notFound();
   return (
-    <Pagina titulo={usuario?.nome ?? "Novo usuário"}>
+    <Pagina icone="usuarios" titulo={usuario?.nome ?? "Novo usuário"}>
       <FormularioDoUsuario usuario={usuario} bases={bases} souEu={usuario?.id === eu.id} />
     </Pagina>
   );

@@ -12,7 +12,7 @@ export default async function Conferencia() {
   await exigirSessao("admin");
   const casos = await conferirCasos(fontesDePreco, casosOficiais);
   return (
-    <Pagina titulo="Conferência" descricao="Cotações com resultado conhecido, calculadas agora com as tabelas que estão no sistema. Use depois de mudar preços.">
+    <Pagina icone="conferencia" titulo="Conferência" descricao="Cotações com resultado conhecido, calculadas agora com as tabelas que estão no sistema. Use depois de mudar preços.">
       <h2 className="mb-4 text-2xl font-bold">Os 10 casos de referência</h2>
       <Casos casos={casos} />
       <p className="mt-4 max-w-2xl text-grafite">

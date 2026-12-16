@@ -56,6 +56,13 @@ export async function criarUsuario({ senha, ...perfil }: DadosDoUsuario & { senh
   }
 }
 
+/** Sem acesso, o banco para de responder à pessoa na hora (privado.papel). */
+export async function mudarAtivo(id: string, ativo: boolean) {
+  const { data, error } = await (await clienteDaSessao()).from("perfis").update({ ativo }).eq("id", id).select("id");
+  if (error) throw new ErroDoBanco(error.code, error.message);
+  if (!data.length) throw new ErroDoBanco("P0002", "perfil não encontrado");
+}
+
 /** O perfil muda antes do login. Se o login recusar (e-mail repetido, senha fraca), o perfil volta. */
 export async function atualizarUsuario(id: string, { senha, ...perfil }: DadosDoUsuario & { senha: string }) {
   const banco = await clienteDaSessao();

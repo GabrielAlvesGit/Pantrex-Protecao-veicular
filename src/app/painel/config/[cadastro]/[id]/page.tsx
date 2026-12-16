@@ -36,7 +36,7 @@ export default async function FormularioDoCadastro({ params, searchParams }: Pag
   if (!ehCadastro(cadastro)) notFound();
   const item = config[cadastro].find((x) => x.id === id);
   if (!item && !ehNovo(id)) notFound();
-  return <Pagina titulo={item?.nome ?? NOVO[cadastro]}>{montar(cadastro, config, id, typeof de === "string" ? de : undefined)}</Pagina>;
+  return <Pagina icone={cadastro} titulo={item?.nome ?? NOVO[cadastro]}>{montar(cadastro, config, id, typeof de === "string" ? de : undefined)}</Pagina>;
 }
 
 function montar(cadastro: Cadastro, config: Configuracao, id: string, copiarDe?: string): ReactNode {

@@ -73,4 +73,4 @@ Confira se o veículo está certo. Se estiver, gere a cotação assim mesmo: o c
 
 ![Conferência com 10 de 10 casos batendo](imagens/conferencia.png)
 
-**Criar um vendedor.** Em **Configuração › Usuários**, informe nome, WhatsApp, e-mail, senha e base. Quando a pessoa sair, desative o acesso: as negociações dela continuam guardadas.
+**Criar um vendedor.** Em **Configuração › Usuários**, informe nome, WhatsApp, e-mail, senha e base. Quando a pessoa sair da equipe, clique no ícone **Tirar o acesso** na linha dela: ela cai na hora e as negociações continuam guardadas. O mesmo ícone devolve o acesso.

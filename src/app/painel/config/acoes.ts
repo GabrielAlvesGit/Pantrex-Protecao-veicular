@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -9,7 +9,7 @@ import {
 import { conferirTabela } from "@/domain/tabela";
 import type { Configuracao } from "@/domain/tipos";
 import {
-  atualizarUsuario, criarUsuario, excluirCadastro, listarPerfis, salvarPorFuncao, salvarServico, TABELA_DO_CADASTRO, type Cadastro,
+  atualizarUsuario, criarUsuario, excluirCadastro, listarPerfis, mudarAtivo, salvarPorFuncao, salvarServico, TABELA_DO_CADASTRO, type Cadastro,
 } from "@/infrastructure/supabase/cadastros";
 import { ErroDoBanco, lerConfiguracao } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
@@ -144,8 +144,9 @@ export async function salvarUsuario(_: Retorno, f: FormData): Promise<Retorno> {
   const souEu = id === eu.id;
   const { dados, erros } = validar(id ? regraDoUsuarioExistente : regraDoUsuarioNovo, {
     ...Object.fromEntries(f),
-    // O próprio acesso não sai daqui, nem por engano: sempre sobra um administrador
-    ...(souEu ? { papel: eu.papel, ativo: true } : { ativo: !id || texto(f, "ativo") === "sim" }),
+    // O próprio papel não sai daqui, nem por engano: sempre sobra um administrador
+    ...(souEu ? { papel: eu.papel } : {}),
+    ativo: true,
   });
   if (erros) return { erros };
   try {
@@ -153,8 +154,10 @@ export async function salvarUsuario(_: Retorno, f: FormData): Promise<Retorno> {
     if (!bases.some((b) => b.id === dados.base_id)) return { erros: { base_id: "Escolha a base." } };
     if (perfis.some((p) => p.email === dados.email && p.id !== id)) return { erros: { email: "Já existe um usuário com esse e-mail." } };
     if (id) {
-      if (!perfis.some((p) => p.id === id)) return { erro: "Usuário desconhecido." };
-      await atualizarUsuario(id, dados);
+      const atual = perfis.find((p) => p.id === id);
+      if (!atual) return { erro: "Usuário desconhecido." };
+      // O acesso muda só na lista: editar os dados de quem está sem acesso não o devolve
+      await atualizarUsuario(id, { ...dados, ativo: atual.ativo });
     } else {
       await criarUsuario(dados);
     }
@@ -162,6 +165,19 @@ export async function salvarUsuario(_: Retorno, f: FormData): Promise<Retorno> {
     return explicar(e, "salvar");
   }
   redirect("/painel/config/usuarios?salvo=sim");
+}
+
+export async function mudarAcesso(id: string, ativo: boolean): Promise<Retorno> {
+  const eu = await exigirSessao("admin");
+  if (!z.uuid().safeParse(id).success || typeof ativo !== "boolean") return { erro: "Usuário desconhecido." };
+  if (id === eu.id) return { erro: "Você não pode tirar o próprio acesso. Peça a outro administrador." };
+  try {
+    await mudarAtivo(id, ativo);
+  } catch (e) {
+    return explicar(e, "salvar");
+  }
+  revalidatePath("/painel/config/usuarios");
+  return {};
 }
 
 function explicar(e: unknown, fazendo: "salvar" | "excluir"): Retorno {

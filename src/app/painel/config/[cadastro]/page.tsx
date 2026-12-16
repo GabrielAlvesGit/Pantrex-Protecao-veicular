@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { NomeDoIcone } from "@/components/ui/icone";
 import { tabelaEmVigor } from "@/domain/motor/cotar";
 import { TIPOS_DE_VEICULO } from "@/domain/negociacao";
 import type { Configuracao, TipoDeVeiculo } from "@/domain/tipos";
@@ -11,6 +12,7 @@ import { Lista, type ItemDaLista } from "../lista";
 
 interface Tela {
   titulo: string;
+  icone: NomeDoIcone;
   descricao: string;
   novo: { rotulo: string; endereco: string };
   itens: (config: Configuracao) => ItemDaLista[];
@@ -22,6 +24,7 @@ const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 const TELAS: Record<Cadastro, Tela> = {
   tabelas: {
     titulo: "Tabelas de preços",
+    icone: "tabelas",
     descricao: "Cada regional usa a tabela que vale no dia. Para mudar preços numa data, crie a próxima a partir da atual.",
     novo: { rotulo: "Nova tabela", endereco: "nova" },
     itens(config) {
@@ -49,6 +52,7 @@ const TELAS: Record<Cadastro, Tela> = {
 
   planos: {
     titulo: "Planos",
+    icone: "planos",
     descricao: "O que cada plano inclui em cada regional e os adicionais que oferece.",
     novo: { rotulo: "Novo plano", endereco: "novo" },
     itens(config) {
@@ -68,6 +72,7 @@ const TELAS: Record<Cadastro, Tela> = {
 
   adicionais: {
     titulo: "Adicionais",
+    icone: "adicionais",
     descricao: "O que o cliente pode somar ao plano.",
     novo: { rotulo: "Novo adicional", endereco: "novo" },
     itens: (config) =>
@@ -81,6 +86,7 @@ const TELAS: Record<Cadastro, Tela> = {
 
   servicos: {
     titulo: "Serviços",
+    icone: "servicos",
     descricao: "Os benefícios e assistências que entram nos planos.",
     novo: { rotulo: "Novo serviço", endereco: "novo" },
     itens: (config) =>
@@ -92,6 +98,7 @@ const TELAS: Record<Cadastro, Tela> = {
 
   regionais: {
     titulo: "Regionais",
+    icone: "regionais",
     descricao: "Os estados onde o veículo circula definem a regional, e a regional define o preço.",
     novo: { rotulo: "Nova regional", endereco: "nova" },
     itens(config) {
@@ -108,6 +115,7 @@ const TELAS: Record<Cadastro, Tela> = {
 
   bases: {
     titulo: "Bases de vendas",
+    icone: "bases",
     descricao: "Cada vendedor pertence a uma base e só cota nas regionais dela.",
     novo: { rotulo: "Nova base", endereco: "nova" },
     itens: (config) =>
