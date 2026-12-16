@@ -1,6 +1,8 @@
 # Como fazer uma cotação
 
-Do primeiro contato à proposta no WhatsApp, em cinco passos. Entre em [pantrex.vercel.app/entrar](https://pantrex.vercel.app/entrar) com o e-mail e a senha que o administrador criou para você.
+Do primeiro contato à proposta no WhatsApp, em cinco passos. Também em [PDF](manual-como-cotar.pdf).
+
+Entre em [pantrex.vercel.app/entrar](https://pantrex.vercel.app/entrar) com o e-mail e a senha que o administrador criou para você.
 
 No primeiro login, um tutorial de um minuto mostra o sistema, e dá para pular. Depois, o botão **Tutorial** de cada tela explica só ela ou tudo de novo.
 
@@ -45,13 +47,13 @@ A cotação ganha um número e vale por 7 dias. Os valores dela não mudam mais,
 
 O link abre direto no celular, sem senha. O cliente pode falar com você pelo botão do WhatsApp ou salvar a proposta em PDF.
 
-![Proposta aberta no celular](imagens/4-proposta.png)
+![Proposta aberta em dois celulares, com os dados do cliente e o plano](imagens/4-proposta.png)
 
 Quando a proposta é aberta, o histórico da negociação avisa você.
 
 ## 5. Acompanhe no funil
 
-Arraste o cartão ou troque a etapa na lista. Para marcar como **Perdida**, conte o motivo.
+Arraste o cartão para a etapa certa ou use o botão **Mover**. Para marcar como **Perdida**, conte o motivo.
 
 ![Funil com as negociações por etapa](imagens/5-funil.png)
 
@@ -69,7 +71,7 @@ Confira se o veículo está certo. Se estiver, gere a cotação assim mesmo: o c
 
 **Mudar preços.** Em **Configuração › Tabelas de preços**, crie uma **Nova tabela**. Ela começa como cópia da atual: mude os valores e escolha a partir de que dia vale.
 
-![Edição das faixas da tabela de preços](imagens/tabela-de-precos.png)
+![Nova tabela de preços, com as faixas de valor](imagens/tabela-de-precos.png)
 
 **Conferir o cálculo.** Em **Configuração › Conferência**, o sistema refaz 10 cotações de resultado conhecido e mostra qualquer diferença. Dá para colar outros casos em JSON.
 
