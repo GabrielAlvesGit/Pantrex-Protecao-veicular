@@ -25,14 +25,18 @@ const lerDoBanco = unstable_cache(
             descricao,
             veiculo: { moto: "Para motos", caminhao: "Para caminhões" }[tipo_veiculo] ?? "Para carros",
             servicos: comuns.map(({ servico, detalhe }) => {
-              const nomeDoServico = servicos.find((s) => s.id === servico)?.nome ?? servico;
-              return detalhe ? `${nomeDoServico}: ${detalhe}` : nomeDoServico;
+              const cadastro = servicos.find((s) => s.id === servico);
+              const nomeDoServico = cadastro?.nome ?? servico;
+              // O detalhe também só aparece se for igual em todas
+              const igual = detalhe && outras.every((c) => c.servicos.some((x) => x.servico === servico && x.detalhe === detalhe));
+              return { id: servico, tipo: cadastro?.tipo ?? "beneficio", nome: igual ? `${nomeDoServico}: ${detalhe}` : nomeDoServico };
             }),
           };
         }),
     };
   },
-  ["catalogo"],
+  // Mudou o formato do que é guardado? Mude o número: o cache sobrevive à publicação
+  ["catalogo-2"],
   { tags: ["catalogo"], revalidate: 3600 },
 );
 

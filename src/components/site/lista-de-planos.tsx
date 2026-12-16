@@ -4,18 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { AoRolar } from "./ao-rolar";
+import { FOTOS_DOS_PLANOS } from "./fotos-dos-planos";
 
 interface PlanoResumo {
   id: string;
   nome: string;
   descricao: string;
 }
-
-const FOTOS_DOS_PLANOS: Record<string, string> = {
-  essencial: "/marca/plano-essencial.jpg",
-  principal: "/marca/plano-principal.jpg",
-  motocicleta: "/marca/plano-motocicleta.jpg",
-};
 
 /** Lista de planos da capa com miniatura fixa no primeiro plano que desliza para o item destacado. */
 export function ListaDePlanos({ planos }: { planos: PlanoResumo[] }) {
