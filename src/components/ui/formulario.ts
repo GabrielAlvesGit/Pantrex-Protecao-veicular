@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from "react";
 import type { Retorno } from "@/lib/formulario";
 import { avisar, fecharErros, tentar } from "./toast";
@@ -15,6 +16,15 @@ export function useFormulario(acao: Acao) {
   const [retorno, enviar, enviando] = useActionState((anterior: Retorno, dados: FormData) => tentar(() => acao(anterior, dados)), {});
   const [mexidos, setMexidos] = useState<{ retorno: Retorno; nomes: string[] }>({ retorno, nomes: [] });
   const ref = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!retorno.seguir) return;
+    // Voltar no navegador abre o que foi salvo, lido de novo do servidor, e não o formulário de antes.
+    // Sem o estado do Next nesta entrada do histórico, ele recarrega a página ao voltar.
+    History.prototype.replaceState.call(window.history, {}, "", retorno.seguir.voltar);
+    router.push(retorno.seguir.para);
+  }, [retorno, router]);
 
   useEffect(() => {
     if (!retorno.erros && !retorno.erro) return;
@@ -33,7 +43,7 @@ export function useFormulario(acao: Acao) {
   return {
     retorno,
     erros,
-    enviando,
+    enviando: enviando || retorno.seguir !== undefined, // Salvou: ocupado até a próxima tela abrir
     form: {
       ref,
       action: enviar,

@@ -10,6 +10,8 @@ export interface Retorno {
   /** Mensagem geral */
   erro?: string;
   ok?: string;
+  /** Deu certo: a próxima tela, e a que abre se a pessoa voltar no navegador */
+  seguir?: { para: string; voltar: string };
 }
 
 /** Confere os dados e, se algo não passar, devolve a primeira mensagem de cada campo. */

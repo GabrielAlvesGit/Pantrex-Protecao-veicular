@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Botao } from "@/components/ui/botao";
 import { Busca, Sugestoes, type ItemDaBusca } from "@/components/ui/busca";
@@ -8,6 +8,7 @@ import { CampoDinheiro, Entrada, Selecao } from "@/components/ui/campo";
 import { useFormulario } from "@/components/ui/formulario";
 import { ComIcone, Icone, type NomeDoIcone } from "@/components/ui/icone";
 import { TIPOS_DE_VEICULO, type Negociacao } from "@/domain/negociacao";
+import { normalizar } from "@/domain/motor/basico";
 import type { TipoDeVeiculo } from "@/domain/tipos";
 import { celularBr, ESTADOS, limparCelular, limparPlaca, reais, valorParaCampo } from "@/lib/formato";
 import { salvar } from "./acoes";
@@ -24,6 +25,9 @@ interface ValorDaFipe {
 const TIPOS = Object.entries(TIPOS_DE_VEICULO).map(([valor, nome]) => ({ valor: valor as TipoDeVeiculo, nome }));
 
 /** "32000 Gasolina" é como a FIPE escreve zero km */
+const acharPeloNome = (itens: ItemDaBusca[], nome: string) =>
+  (nome && itens.find((i) => normalizar(i.name) === normalizar(nome))) || null;
+
 const nomeDoAno = (nome: string) => nome.replace(/^32000/, "Zero km");
 
 export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Negociacao; marcas: string[] }) {
@@ -32,38 +36,44 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
   const [nome, setNome] = useState(negociacao?.cliente_nome ?? "");
   const [uf, setUf] = useState(negociacao?.uf ?? "");
   const [tipo, setTipo] = useState<TipoDeVeiculo>(negociacao?.tipo ?? "carro");
-  const [modo, setModo] = useState<"fipe" | "mao">(negociacao ? "mao" : "fipe");
+  const [modo, setModo] = useState<"fipe" | "mao">("fipe");
   const [marca, setMarca] = useState(negociacao?.marca ?? "");
   const [modelo, setModelo] = useState(negociacao?.modelo ?? "");
   const [ano, setAno] = useState(negociacao?.ano_modelo?.toString() ?? "");
   const [valor, setValor] = useState<number | null>(negociacao?.valor_fipe_centavos ?? null);
 
-  const [marcaFipe, setMarcaFipe] = useState<ItemDaBusca | null>(null);
-  const [modeloFipe, setModeloFipe] = useState<ItemDaBusca | null>(null);
+  const [marcaEscolhida, setMarcaEscolhida] = useState<ItemDaBusca | null>(null);
+  const [modeloEscolhido, setModeloEscolhido] = useState<ItemDaBusca | null>(null);
   const [anoFipe, setAnoFipe] = useState("");
   const [referencia, setReferencia] = useState("");
   const [fipeFora, setFipeFora] = useState(false);
+  const consulta = useRef(0);
 
   const desistirDaFipe = () => {
     setFipeFora(true);
     setModo("mao");
   };
   const raiz = `${CAMINHO_DO_TIPO[tipo]}/brands`;
-  const buscando = modo === "fipe";
-  const listaMarcas = useListaDaFipe(buscando ? raiz : null, desistirDaFipe);
+  const listaMarcas = useListaDaFipe(modo === "fipe" ? raiz : null, desistirDaFipe);
+  // Ao corrigir uma negociação, a marca e o modelo salvos são achados na FIPE pelo nome
+  const marcaFipe = marcaEscolhida ?? acharPeloNome(listaMarcas.itens, marca);
+  // Marca que a FIPE não tem foi digitada à mão, e continua assim
+  const buscando = modo === "fipe" && !(marca && !marcaFipe && listaMarcas.itens.length > 0);
   const listaModelos = useListaDaFipe(buscando && marcaFipe ? `${raiz}/${marcaFipe.code}/models` : null, desistirDaFipe);
+  const modeloFipe = modeloEscolhido ?? acharPeloNome(listaModelos.itens, modelo);
   const listaAnos = useListaDaFipe(
     buscando && marcaFipe && modeloFipe ? `${raiz}/${marcaFipe.code}/models/${modeloFipe.code}/years` : null,
     desistirDaFipe,
   );
 
   const limparDaquiParaFrente = (de: "marca" | "modelo" | "ano") => {
+    consulta.current++;
     if (de === "marca") {
-      setMarcaFipe(null);
+      setMarcaEscolhida(null);
       setMarca("");
     }
     if (de !== "ano") {
-      setModeloFipe(null);
+      setModeloEscolhido(null);
       setModelo("");
     }
     setAnoFipe("");
@@ -76,7 +86,9 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
     limparDaquiParaFrente("ano");
     setAnoFipe(codigo);
     if (!codigo || !marcaFipe || !modeloFipe) return;
+    const minha = consulta.current;
     const achado = await buscarNaFipe<ValorDaFipe>(`${raiz}/${marcaFipe.code}/models/${modeloFipe.code}/years/${codigo}`);
+    if (minha !== consulta.current) return; // Trocou o veículo enquanto o valor vinha
     if (!achado) {
       // O código é "2020-5": o ano e o combustível. 32000 é zero km, sem ano
       const escolhido = codigo.split("-")[0]!;
@@ -152,6 +164,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
                       onChange={() => {
                         setTipo(t.valor);
                         if (buscando) limparDaquiParaFrente("marca");
+                        else setModo("mao");
                       }}
                       className="sr-only"
                     />
@@ -176,10 +189,10 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
                   dica="Digite para achar"
                   itens={listaMarcas.itens}
                   carregando={listaMarcas.carregando}
-                  escolhido={marcaFipe}
+                  escolhido={marcaFipe ?? (marca ? { code: "", name: marca } : null)}
                   aoEscolher={(m) => {
                     limparDaquiParaFrente("marca");
-                    setMarcaFipe(m);
+                    setMarcaEscolhida(m);
                     setMarca(m.name);
                   }}
                   erro={marca ? undefined : erros.marca}
@@ -193,7 +206,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
                   onChange={(e) => escolherAno(e.target.value)}
                   erro={valor === null && modeloFipe && (erros.valor_fipe_centavos || erros.marca) ? "Escolha o ano para trazer o valor." : undefined}
                 >
-                  <option value="">{listaAnos.carregando ? "Buscando…" : modeloFipe ? "Escolha o ano" : "Escolha o modelo antes"}</option>
+                  <option value="">{ano && !anoFipe ? ano : listaAnos.carregando ? "Buscando…" : modeloFipe ? "Escolha o ano" : "Escolha o modelo antes"}</option>
                   {listaAnos.itens.map((a) => (
                     <option key={a.code} value={a.code}>{nomeDoAno(a.name)}</option>
                   ))}
@@ -206,10 +219,10 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
                     itens={listaModelos.itens}
                     carregando={listaModelos.carregando}
                     disabled={!marcaFipe}
-                    escolhido={modeloFipe}
+                    escolhido={modeloFipe ?? (modelo ? { code: "", name: modelo } : null)}
                     aoEscolher={(m) => {
                       limparDaquiParaFrente("modelo");
-                      setModeloFipe(m);
+                      setModeloEscolhido(m);
                       setModelo(m.name);
                     }}
                     erro={modelo || !marcaFipe ? undefined : erros.modelo}
@@ -231,7 +244,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
               </div>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2">
-                <Sugestoes rotulo="Marca" icone="escudo" name="marca" opcoes={marcas} valor={marca} aoMudar={setMarca} dica="Escolha ou digite" ajuda="Como na tabela FIPE: GM - Chevrolet, VW - VolksWagen." erro={erros.marca} />
+                <Sugestoes rotulo="Marca" icone="escudo" name="marca" opcoes={marcas} valor={marca} aoMudar={(m) => { setModo("mao"); setMarca(m); }} dica="Escolha ou digite" ajuda="Como na tabela FIPE: GM - Chevrolet, VW - VolksWagen." erro={erros.marca} />
                 <Entrada
                   rotulo="Ano do modelo"
                   icone="calendario"

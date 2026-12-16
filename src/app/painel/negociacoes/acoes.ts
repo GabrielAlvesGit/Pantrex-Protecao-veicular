@@ -27,7 +27,8 @@ export async function salvar(_: Retorno, formulario: FormData): Promise<Retorno>
     console.error(e);
     return { erro: FALHOU };
   }
-  redirect(formulario.get("depois") ? `/painel/negociacoes/${id}` : `/painel/negociacoes/${id}/cotar`);
+  const negociacao = `/painel/negociacoes/${id}`;
+  return { seguir: { para: formulario.get("depois") ? negociacao : `${negociacao}/cotar`, voltar: `${negociacao}/editar` } };
 }
 
 export async function mover(negociacao: string, para: Etapa, motivo?: string): Promise<Retorno> {
