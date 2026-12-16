@@ -12,17 +12,25 @@ function ouvirRolagem(avisar: () => void) {
   return () => window.removeEventListener("scroll", avisar);
 }
 
-/** Transparente sobre a capa da página; branco depois de rolar ou com o menu aberto. */
+/** O banner já saiu da tela: a segunda seção está no alto */
+function passouDoBanner() {
+  const banner = document.querySelector(".banner-inicio, .banner-topo");
+  return banner !== null && banner.getBoundingClientRect().bottom <= 0;
+}
+
+/** Transparente no alto da página, branco ao rolar sobre o banner ou com o menu aberto, e vidro da segunda seção em diante. */
 export function Cabecalho() {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
   const rolou = useSyncExternalStore(ouvirRolagem, () => window.scrollY > 8, () => false);
+  const passou = useSyncExternalStore(ouvirRolagem, passouDoBanner, () => false);
   const solido = rolou || aberto;
   useAberturaFeita();
 
   return (
     <header
       data-solido={solido || undefined}
+      data-vidro={(passou && !aberto) || undefined}
       className="cabecalho depois-da-abertura group/cabecalho fixed inset-x-0 top-0 z-20 border-b border-transparent text-white data-solido:border-linha data-solido:bg-papel data-solido:text-noite"
       onKeyDown={(e) => e.key === "Escape" && setAberto(false)}
     >

@@ -37,9 +37,19 @@
 
 .cabecalho {
   view-transition-name: cabecalho;
-  transition: color, background-color, border-color;
+  transition: color, background-color, border-color, box-shadow, backdrop-filter;
   transition-duration: var(--duracao);
   transition-timing-function: var(--curva);
+}
+
+/* Da segunda seção em diante, o conteúdo passa desfocado por trás do cabeçalho */
+.cabecalho[data-vidro] {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 1px rgb(10 10 15 / 0.06),
+    0 12px 32px rgb(10 10 15 / 0.08);
 }
 
 /* O cabeçalho fica parado, por cima, enquanto a página troca */
