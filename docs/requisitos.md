@@ -48,6 +48,10 @@ O que o sistema precisa ter, tirado do manual do teste e do [playbook](../data/p
 - [x] **RF16** Início com o resumo do dia: negociações abertas, propostas enviadas e vendas.
   - Prova: números do Início iguais à contagem do funil.
 
+### Ajuda
+- [x] **RF27** Tutorial na primeira visita, no site e no painel, que dá para pular. Depois, cada tela tem o botão Tutorial, para ver só aquela tela ou tudo.
+  - Prova: pela tela, sem login, como administrador e como vendedor, no computador e em 390 px. Pular e concluir não deixam o convite voltar.
+
 ### Configuração (só administrador)
 - [x] **RF17** Regionais e os estados de cada uma.
   - Prova: criar, editar e excluir pela tela, tirando e devolvendo um estado.

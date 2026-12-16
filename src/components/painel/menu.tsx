@@ -47,6 +47,7 @@ export function Menu({ nome, admin, sair }: { nome: string; admin: boolean; sair
           type="button"
           aria-expanded={aberto}
           aria-controls="menu-do-painel"
+          data-tutorial="nova" // No celular, a Nova negociação está dentro do menu
           onClick={() => setAberto(!aberto)}
           className="min-h-11 rounded-full border border-current px-5 font-semibold lg:hidden"
         >
@@ -59,7 +60,7 @@ export function Menu({ nome, admin, sair }: { nome: string; admin: boolean; sair
         data-aberto={aberto || undefined}
         className="hidden min-h-0 flex-1 flex-col border-t border-white/20 px-4 py-4 data-aberto:flex max-lg:max-h-[calc(100dvh-4rem)] lg:flex lg:border-0 lg:pt-0"
       >
-        <BotaoLink estilo="destaque" href="/painel/negociacoes/nova" onClick={fechar} className="shrink-0">
+        <BotaoLink data-tutorial="nova" estilo="destaque" href="/painel/negociacoes/nova" onClick={fechar} className="shrink-0">
           <Icone nome="mais" /> Nova negociação
         </BotaoLink>
         <nav aria-label="Principal" className="-mx-1 mt-5 min-h-0 flex-1 overflow-y-auto p-1 [scrollbar-color:rgb(255_255_255/0.35)_transparent] scrollbar-thin">

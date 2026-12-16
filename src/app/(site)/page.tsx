@@ -41,7 +41,7 @@ export default async function Inicio() {
           <p className="mt-4 mb-12 max-w-lg text-lg text-grafite">
             É tudo o que você precisa entender para comparar uma proposta.
           </p>
-          <Glossario />
+          <div data-tutorial="valores"><Glossario /></div>
         </div>
       </SecaoAnimada>
 

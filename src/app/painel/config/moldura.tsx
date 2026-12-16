@@ -21,7 +21,7 @@ export function Moldura({ acao, voltar, exclusao, impedido, children }: {
   const gerais = [...new Set(Object.entries(erros).flatMap(([campo, mensagem]) => (campo.includes(".") ? [mensagem] : [])))];
 
   return (
-    <form {...form} className="space-y-8">
+    <form {...form} data-tutorial="formulario" className="space-y-8">
       <div className="space-y-8 rounded-cartao border border-linha bg-papel p-5 md:p-8">{children(erros)}</div>
       {gerais.length > 0 && <Aviso tom="perigo">{gerais.join(" ")}</Aviso>}
       <div className="flex flex-wrap items-center gap-3 border-t border-linha pt-6">

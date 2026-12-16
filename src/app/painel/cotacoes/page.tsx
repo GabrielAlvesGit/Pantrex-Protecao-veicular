@@ -49,7 +49,7 @@ export default async function Cotacoes({ searchParams }: PageProps<"/painel/cota
         </Vazio>
       ) : (
         <>
-          <ul className="divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
+          <ul data-tutorial="cotacoes" className="divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
             {itens.map((c) => (
               <li key={c.id} className="grid items-center gap-x-6 gap-y-2 px-5 py-4 hover:bg-nevoa md:grid-cols-[5rem_minmax(0,1.5fr)_minmax(0,1fr)_auto_8.5rem]">
                 <p className="dinheiro font-semibold">{numeroDaCotacao(c.numero)}</p>

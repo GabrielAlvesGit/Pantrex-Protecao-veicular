@@ -14,7 +14,7 @@ export default async function Conferencia() {
   return (
     <Pagina icone="conferencia" titulo="Conferência" descricao="Cotações com resultado conhecido, calculadas agora com as tabelas que estão no sistema. Use depois de mudar preços.">
       <h2 className="mb-4 text-2xl font-bold">Os 10 casos de referência</h2>
-      <Casos casos={casos} />
+      <div data-tutorial="casos"><Casos casos={casos} /></div>
       <p className="mt-4 max-w-2xl text-grafite">
         Eles usam a data 14/12/2026. Se você mudar uma tabela que valia nesse dia, o caso daquela regional deixa de bater, e está certo: o preço mudou.
       </p>

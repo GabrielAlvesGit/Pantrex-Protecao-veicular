@@ -64,7 +64,7 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
 
       <div className="grid items-start gap-12 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-12">
-          <section aria-labelledby="titulo-cotacao">
+          <section data-tutorial="cotacao" aria-labelledby="titulo-cotacao">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 id="titulo-cotacao" className="text-2xl font-bold">Cotação atual</h2>
               {ultima && <BotaoLink estilo="secundario" icone="mais" href={`/painel/negociacoes/${id}/cotar`}>Nova cotação</BotaoLink>}
@@ -105,7 +105,7 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
             </dl>
           </section>
 
-          <section aria-labelledby="titulo-historico" className="rounded-cartao border border-linha bg-papel p-5">
+          <section data-tutorial="historico" aria-labelledby="titulo-historico" className="rounded-cartao border border-linha bg-papel p-5">
             <h2 id="titulo-historico" className="mb-3 text-xl font-bold">Histórico</h2>
             <ol className="ml-3.5 space-y-5 border-l-2 border-linha pl-5">
               {eventos.map((e) => (

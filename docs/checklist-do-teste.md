@@ -196,6 +196,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Um login por conta: entrar em outro aparelho derruba o anterior | Dois navegadores com a mesma conta | ⬜ |
 | ⬜ | O login vale 3 dias | A regra está no banco. Ninguém esperou o prazo passar | ⬜ |
 | ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. Veja F6 | ⬜ |
+| ✅ | Tutorial na primeira visita e em cada tela | Percorrido até o fim no site, como administrador e como vendedor | ⬜ |
 | ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado | ⬜ |
 | ⬜ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. Falta o resto | ⬜ |
 

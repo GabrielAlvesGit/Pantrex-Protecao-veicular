@@ -4,6 +4,7 @@ import { listarPendencias, MOTIVOS, type MotivoDaPendencia } from "@/application
 import { Pagina } from "@/components/painel/pagina";
 import { Aviso, Vazio } from "@/components/ui/aviso";
 import { BotaoLink } from "@/components/ui/botao";
+import { BotaoDoTutorial } from "@/components/ui/tutorial";
 import { ComIcone, Icone, type NomeDoIcone } from "@/components/ui/icone";
 import { ETAPAS, ETAPAS_ABERTAS } from "@/domain/negociacao";
 import { lerNumerosDoInicio, listarNegociacoes } from "@/infrastructure/supabase/repositorios";
@@ -56,13 +57,16 @@ export default async function Inicio({ searchParams }: PageProps<"/painel">) {
         <Aviso tom="atencao" className="mb-8">Essa área é só do administrador. Se precisar mudar algo lá, fale com ele.</Aviso>
       )}
 
-      <div className="amanhecer-faixa rounded-3xl px-6 pt-8 pb-20 text-white md:px-10 md:pt-10 md:pb-24">
-        <h1 className="text-3xl font-bold text-balance wrap-anywhere md:text-4xl">{cumprimentar()}, {perfil.nome.split(" ")[0]}</h1>
-        <p className="mt-2 max-w-xs sm:max-w-md">{perfil.papel === "admin" ? "O resumo de toda a equipe." : "O resumo das suas negociações."}</p>
+      <div className="amanhecer-faixa flex flex-wrap items-start justify-between gap-4 rounded-3xl px-6 pt-8 pb-20 text-white md:px-10 md:pt-10 md:pb-24">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold text-balance wrap-anywhere md:text-4xl">{cumprimentar()}, {perfil.nome.split(" ")[0]}</h1>
+          <p className="mt-2 max-w-xs sm:max-w-md">{perfil.papel === "admin" ? "O resumo de toda a equipe." : "O resumo das suas negociações."}</p>
+        </div>
+        <BotaoDoTutorial className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/50 px-4 font-semibold hover:bg-white/15" />
       </div>
 
       {/* Os números sobem em cima da faixa */}
-      <ul className="relative -mt-12 grid gap-4 px-3 sm:grid-cols-3 md:px-6">
+      <ul data-tutorial="resumo" className="relative -mt-12 grid gap-4 px-3 sm:grid-cols-3 md:px-6">
         {resumo.map(({ nome, valor, href, icone }) => (
           <li key={nome}>
             <Link href={href} className="group flex h-full items-center gap-4 rounded-cartao border border-linha bg-papel px-5 py-5 shadow-[0_10px_28px_rgb(61_73_173/0.1)] hover:border-indigo">
@@ -77,7 +81,7 @@ export default async function Inicio({ searchParams }: PageProps<"/painel">) {
       </ul>
 
       <div className="mt-10 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <section aria-labelledby="titulo-hoje">
+        <section data-tutorial="hoje" aria-labelledby="titulo-hoje">
           <h2 id="titulo-hoje" className="flex items-center gap-2.5 text-2xl font-bold"><Icone nome="relogio" className="size-6 text-indigo-forte" /> Para fazer hoje</h2>
           {pendencias.length === 0 ? (
             <div className="mt-5">

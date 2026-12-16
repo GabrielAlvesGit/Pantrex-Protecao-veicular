@@ -48,7 +48,7 @@ export default function ComoFunciona() {
     <>
       <TituloDaPagina titulo="Como funciona">Da primeira conversa à proposta no seu celular.</TituloDaPagina>
 
-      <PassosComScroll passos={PASSOS} />
+      <div data-tutorial="passos"><PassosComScroll passos={PASSOS} /></div>
 
       <section className="bg-areia/50 border-y border-linha/50">
         <div className="mx-auto max-w-6xl px-6 py-20">

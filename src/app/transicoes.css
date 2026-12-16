@@ -101,6 +101,10 @@
   animation: chega 320ms var(--curva);
 }
 
+.tutorial-chega {
+  animation: surge 420ms var(--curva) 600ms both;
+}
+
 @keyframes chega {
   from {
     opacity: 0;

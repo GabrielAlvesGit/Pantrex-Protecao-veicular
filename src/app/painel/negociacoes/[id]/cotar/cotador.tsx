@@ -101,7 +101,7 @@ export function Cotador({
 
   return (
     <div className="pb-40 md:pb-28">
-      <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
+      <div data-tutorial="ajustes" className="flex flex-wrap items-start gap-x-8 gap-y-5">
         <Opcoes
           rotulo="Cupom"
           icone="cupom"
@@ -147,6 +147,7 @@ export function Cotador({
               {resultado.cobra_rastreador && <strong className="block">Este veículo precisa de rastreador instalado.</strong>}
             </p>
             <div
+              data-tutorial="planos"
               role="radiogroup"
               aria-label="Planos disponíveis"
               aria-busy={atualizando}
@@ -179,7 +180,7 @@ export function Cotador({
       </div>
 
       {resultado.status !== "erro" && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-papel lg:left-64">
+        <div data-tutorial="gerar" className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-papel lg:left-64">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3 md:px-8 md:py-4">
             <div aria-live="polite" className={`suave min-w-0 ${atualizando ? "opacity-50" : ""}`}>
               {resultado.status === "fora_da_tabela" ? (

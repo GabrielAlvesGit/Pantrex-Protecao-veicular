@@ -21,6 +21,12 @@ const CATEGORIAS = [
     texto:
       "Ao aceitar o aviso, o navegador guarda essa resposta, e ele não aparece de novo. A informação fica no seu aparelho e não é enviada para ninguém.",
   },
+  {
+    titulo: "Tutorial já visto",
+    status: "Quando você começa ou pula o tutorial",
+    texto:
+      "O navegador guarda só que você já viu, para o convite não aparecer em toda visita. A informação fica no seu aparelho e não é enviada para ninguém.",
+  },
 ];
 
 export default function PoliticaDeCookies() {
@@ -39,7 +45,7 @@ export default function PoliticaDeCookies() {
           </p>
         </AoRolar>
 
-        <ul className="mt-12 grid gap-8 md:grid-cols-2">
+        <ul className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {CATEGORIAS.map(({ titulo, status, texto }, i) => (
             <AoRolar key={titulo} as="li" atraso={i * 100} className="border-t-3 border-indigo pt-6">
               <p className="text-sm font-semibold text-indigo-forte">{status}</p>
@@ -55,7 +61,7 @@ export default function PoliticaDeCookies() {
           <AoRolar as="h2" className="text-3xl font-bold">Como alterar sua escolha</AoRolar>
           <AoRolar as="p" atraso={80} className="mt-4 max-w-2xl text-lg leading-relaxed text-ceu">
             Toque no ícone de cookies, no canto inferior direito, e em “Esquecer minha escolha”. Limpar os dados de
-            navegação do aparelho tem o mesmo efeito.
+            navegação do aparelho apaga tudo, inclusive a lembrança do tutorial.
           </AoRolar>
           <AoRolar className="mt-8" atraso={140}>
             <Link

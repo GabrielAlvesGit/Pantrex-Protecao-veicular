@@ -145,7 +145,7 @@ export function Quadro({ cartoes, mover }: { cartoes: CartaoDoFunil[]; mover: Ac
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div data-tutorial="filtros" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
         <CampoDeBusca rotulo="Cliente, placa ou veículo" value={busca} onChange={(e) => setBusca(e.target.value)} className="w-full sm:w-72" />
         <div role="group" aria-label="Filtrar pela cotação" className="flex flex-wrap gap-2">
           {(Object.keys(SITUACOES) as Situacao[]).map((s) => (
@@ -199,6 +199,7 @@ export function Quadro({ cartoes, mover }: { cartoes: CartaoDoFunil[]; mover: Ac
 
       <div
         ref={quadro}
+        data-tutorial="etapas"
         data-levando={levando ? "" : undefined}
         className="select-none data-levando:**:cursor-grabbing lg:grid lg:min-h-0 lg:flex-1 lg:auto-cols-[minmax(12.5rem,1fr)] lg:grid-flow-col lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:overflow-x-auto"
       >

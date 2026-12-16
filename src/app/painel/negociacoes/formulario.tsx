@@ -107,7 +107,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
       <input type="hidden" name="id" value={negociacao?.id ?? ""} />
 
       <div className="min-w-0 space-y-6">
-        <Bloco titulo="Cliente" icone="cliente">
+        <Bloco alvo="cliente" titulo="Cliente" icone="cliente">
           <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
             <Entrada rotulo="Nome" icone="cliente" name="cliente_nome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="off" erro={erros.cliente_nome} className="sm:col-span-2" />
             <Entrada
@@ -127,6 +127,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
         </Bloco>
 
         <Bloco
+          alvo="veiculo"
           titulo="Veículo"
           icone={tipo}
           acao={
@@ -287,7 +288,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
         </Bloco>
       </div>
 
-      <aside aria-label="Resumo" className="overflow-clip rounded-cartao border border-linha bg-papel xl:sticky xl:top-8">
+      <aside data-tutorial="salvar" aria-label="Resumo" className="overflow-clip rounded-cartao border border-linha bg-papel xl:sticky xl:top-8">
         <div className="amanhecer-faixa grid h-36 place-items-center text-white">
           <Icone nome={tipo} className="size-24 [&_path]:stroke-[1.1]" />
         </div>
@@ -318,9 +319,9 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
   );
 }
 
-function Bloco({ titulo, icone, acao, children }: { titulo: string; icone: NomeDoIcone; acao?: ReactNode; children: ReactNode }) {
+function Bloco({ alvo, titulo, icone, acao, children }: { alvo: string; titulo: string; icone: NomeDoIcone; acao?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label={titulo} className="rounded-cartao border border-linha bg-papel p-5 md:p-7">
+    <section data-tutorial={alvo} aria-label={titulo} className="rounded-cartao border border-linha bg-papel p-5 md:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="flex items-center gap-3 text-2xl font-bold">
           <span className="grid size-10 place-items-center rounded-full bg-ceu-claro text-indigo-forte"><Icone nome={icone} /></span>

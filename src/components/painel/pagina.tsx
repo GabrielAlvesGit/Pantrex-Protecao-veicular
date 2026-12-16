@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icone, type NomeDoIcone } from "@/components/ui/icone";
+import { BotaoDoTutorial } from "@/components/ui/tutorial";
 
 /**
  * Cabeçalho e respiro iguais em todas as telas do painel.
@@ -28,7 +29,10 @@ export function Pagina({ titulo, icone, descricao, acoes, cheia, children }: {
               {descricao && <div className="mt-2 max-w-2xl text-grafite">{descricao}</div>}
             </div>
           </div>
-          {acoes && <div className="flex flex-wrap items-center gap-3">{acoes}</div>}
+          <div className="flex flex-wrap items-center gap-3">
+            <BotaoDoTutorial className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-indigo-forte hover:bg-ceu-claro print:hidden" />
+            {acoes}
+          </div>
         </div>
       )}
       {children}

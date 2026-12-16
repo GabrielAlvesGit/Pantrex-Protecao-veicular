@@ -37,7 +37,7 @@ export function Lista({ titulo, icone, descricao, novo, caminho, itens, salvo }:
       {itens.length === 0 ? (
         <Vazio titulo="Nada cadastrado ainda" />
       ) : (
-        <ul className="divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
+        <ul data-tutorial="lista" className="divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
           {itens.map(({ id, nome, detalhe, lado, alerta, acoes }) => (
             <li key={id} className="suave flex items-center gap-1 pr-3 hover:bg-nevoa">
               <Link
