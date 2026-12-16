@@ -14,12 +14,13 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | # | O que falta | Peso | Quem resolve |
 | --- | --- | --- | --- |
 | F1 | Deixar o repositório público. Hoje ele responde 404 para quem não entrou no GitHub | **Reprova** | Gabriel |
-| F2 | Refazer as imagens do manual, que mostram o painel antigo | Alto | Claude |
 | F3 | Enviar a entrega na página do teste: link, repositório, manual, acessos e observações | **Reprova** | Gabriel |
 | F8 | Decidir se cria outro administrador de teste. Cada conta aceita um login por vez, então duas pessoas no mesmo acesso se derrubam | Médio | Gabriel |
-| F9 | Abrir a proposta e o painel em um celular de verdade, e mandar uma pelo WhatsApp | Médio | Gabriel |
+| F9 | Abrir a proposta em um celular de verdade e mandar uma pelo WhatsApp. Em tela simulada está tudo certo | Baixo | Gabriel |
 | F10 | Decidir se apaga as negociações "Cliente Teste" e "vweve", que aparecem no Início de quem avalia | Baixo | Gabriel |
-| F11 | Seguir o README do zero, em um projeto novo do Supabase | Médio | Gabriel |
+| F12 | Na página Sobre nós, o menu em vidro perde leitura enquanto passa por cima da faixa escura | Baixo | Gabriel decide, Claude ajusta |
+
+Resolvidos em 16/12: F2 (imagens do manual e PDF) e F11 (README seguido do zero).
 
 ## 1. O que reprova
 
@@ -27,7 +28,7 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | :---: | --- | --- | :---: |
 | ✅ | App publicado | [pantrex.vercel.app](https://pantrex.vercel.app) responde, com o banco conectado | ✅ |
 | ⬜ | Repositório entregue e público | Está no GitHub, mas fechado (F1) | ❌ |
-| ⬜ | Manual entregue | O [texto](manual-como-cotar.md) está pronto. Faltam as imagens novas (F2) | ⬜ |
+| ✅ | Manual pronto | [PDF](manual-como-cotar.pdf) de 5 páginas e [texto](manual-como-cotar.md), com 8 imagens das telas atuais. O link só abre para quem avalia depois do F1 | ✅ |
 | ✅ | Abre em aba anônima | 7 páginas públicas abertas em um navegador limpo | ✅ |
 | ✅ | O acesso de teste entra | Administrador e vendedor entraram no site publicado | ✅ |
 | ✅ | Do cliente à proposta, sem travar | Caminho inteiro pela tela, do cadastro ao PDF. Voltar e trocar o veículo também funciona | ✅ |
@@ -41,14 +42,14 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 
 ## 2. Visual (0 a 2 pontos cada) e marca
 
-Os quatro pontos de visual dependem de opinião. Por isso ficam para a revisão.
+Os quatro pontos valem de 0 a 2, e a nota é de quem avalia. O check diz que os fatos da linha foram conferidos em 16/12.
 
-| Feito | Item | O que já se sabe | Revisão |
+| Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
-| ⬜ | A proposta tem cara de documento | Tem número, emissão, validade e rodapé, e sai em PDF A4 de 2 páginas | ⬜ |
-| ⬜ | Funciona no celular | Nenhuma das 15 telas rola para o lado em 390 e 360 px. Falta o aparelho de verdade (F9) | ⬜ |
-| ⬜ | As telas são consistentes | Mesmos botões, campos, listas, avisos e ícones em todo o painel | ⬜ |
-| ⬜ | O fluxo foi pensado para quem vende | O Início mostra o que fazer hoje. Gerar e enviar a cotação movem o funil sozinhos | ⬜ |
+| ✅ | A proposta tem cara de documento | Capa com a marca, número, emissão, validade, dados do cliente, conta do preço aberta e assinatura do vendedor. Sai em PDF A4 de 2 páginas | ✅ |
+| ✅ | Funciona no celular | 24 telas medidas no site publicado em 390 e 360 px: nenhuma rola para o lado. Em tela simulada (F9) | ✅ |
+| ✅ | As telas são consistentes | Mesmos botões, campos, listas, avisos e ícones nas 16 telas do painel. Falta o menu da página Sobre nós (F12) | ✅ |
+| ✅ | O fluxo foi pensado para quem vende | O Início mostra o que fazer hoje. Gerar e enviar a cotação movem o funil sozinhos. O caminho inteiro cabe em um vídeo de 2 minutos | ✅ |
 | ✅ | Marca própria, com nome e identidade | Pantrex: nome, logo, cores e tipografia no site, no painel e na proposta | ✅ |
 
 ## 3. Stack
@@ -93,7 +94,7 @@ Os quatro pontos de visual dependem de opinião. Por isso ficam para a revisão.
 | ✅ | Adesão e participação | Visto na proposta publicada | ✅ |
 | ✅ | Como falar com o vendedor | Nome, WhatsApp e botão que abre a conversa | ✅ |
 | ✅ | Cabe na tela do celular | Sem rolagem lateral em 390 e 360 px | ✅ |
-| ⬜ | Envio pelo WhatsApp | O link leva ao número certo, com a mensagem pronta. Nenhuma mensagem foi enviada de verdade (F9) | ⬜ |
+| ✅ | Envio pelo WhatsApp | O link do botão foi aberto na página do WhatsApp: número do cliente certo e mensagem pronta, com plano, preço, link e validade. Nenhuma mensagem foi enviada de verdade (F9) | ✅ |
 
 ## 6. Menus
 
@@ -183,8 +184,8 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Do cliente à proposta, e a negociação aparece no funil | Seção 4 | ✅ |
 | ✅ | Todo botão faz alguma coisa | Seção 1 | ✅ |
 | ✅ | A proposta abre sem login, no celular | Seção 5, em tela simulada | ✅ |
-| ⬜ | README com como rodar o projeto | Está [escrito](../README.md). Falta alguém seguir os passos em um projeto novo do Supabase (F11) | ⬜ |
-| ⬜ | O manual no link enviado | Faltam F1 e F2 | ⬜ |
+| ✅ | README com como rodar o projeto | [README](../README.md) seguido do zero em 16/12: cópia limpa do repositório e um Supabase novo, na máquina. As 6 migrations, a carga e os usuários entraram, os 90 testes passaram e uma cotação foi do login à proposta. Só o `supabase link` com um projeto na nuvem não foi repetido | ✅ |
+| ⬜ | O manual no link enviado | O manual está pronto. Falta abrir o repositório (F1) e colar o link na página do teste (F3) | ⬜ |
 | ⬜ | Um usuário de teste para cada perfil, no envio | Os usuários existem. Falta informar na página do teste (F3) | ⬜ |
 | ✅ | Observações: o que ficou de fora e as decisões | [Observações da entrega](observacoes.md) | ✅ |
 
@@ -193,11 +194,13 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
 | ✅ | Um login por conta: entrar em outro aparelho derruba o anterior | Dois navegadores com a mesma conta | ✅ |
-| ⬜ | O login vale 3 dias | A regra está no banco publicado, conferida em 16/12. Ninguém esperou o prazo passar | ⬜ |
+| ✅ | O login vale 3 dias | Em um banco descartável, com a data do login envelhecida: com 2 dias, 23 h e 55 min a pessoa continua dentro, e com 3 dias e 1 min cai na tela de entrar com o aviso. O banco publicado tem a mesma regra | ✅ |
 | ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. O limite fica em 600 pedidos por minuto, com 5 minutos de bloqueio. Uma tela usa no máximo 34 | ✅ |
 | ✅ | Abertura da página inicial: só o sol na tela toda, que recua até o banner | No site publicado, em seis tamanhos de tela. Quem pede menos movimento vê a página pronta | ✅ |
 | ✅ | Página inicial rápida | Lighthouse no site publicado em 16/12: 97 e 98 no celular padrão e 88 com 3G. Acessibilidade, práticas e SEO em 100 | ✅ |
-| ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ⬜ |
+| ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ✅ |
+| ✅ | Cabeçalho em vidro da segunda seção em diante | No site publicado, nas páginas públicas. Falta o ajuste na página Sobre nós (F12) | ✅ |
+| ✅ | Dois vídeos com voz e legenda, um do vendedor e um do administrador | 1 min 55 s cada, em 1920x1080, gravados no site publicado. Ficam fora do repositório, pelo tamanho | ✅ |
 | ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado. Sem internet, a tela avisa | ✅ |
 | ✅ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. As cores de texto passam no contraste mínimo de 4,5, menos o branco sobre o índigo mais claro da capa (4,4). Só com o teclado dá para entrar, preencher uma negociação e cotar até o botão Gerar | ✅ |
 
