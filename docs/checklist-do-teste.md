@@ -1,0 +1,215 @@
+# Checklist do teste
+
+Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, item por item. Conferido em 15/12/2026. Prazo da entrega: **quinta-feira, 17/12/2026, às 19h**.
+
+| Coluna | O que significa |
+| --- | --- |
+| **Feito** ✅ | Existe e foi provado. A prova está na linha |
+| **Feito** 🔁 | Existe e já foi provado, mas o código mudou depois. Precisa testar de novo |
+| **Feito** ⬜ | Falta fazer, ou ninguém provou ainda |
+| **Revisão** | Em branco de propósito. Quem revisar troca por ✅ ou ❌ depois de testar por conta própria |
+
+## O que falta
+
+| # | O que falta | Peso | Quem resolve |
+| --- | --- | --- | --- |
+| F1 | Deixar o repositório público. Hoje ele responde 404 para quem não entrou no GitHub | **Reprova** | Gabriel |
+| F2 | Refazer as imagens do manual, que mostram o painel antigo | Alto | Claude |
+| F3 | Enviar a entrega na página do teste: link, repositório, manual, acessos e observações | **Reprova** | Gabriel |
+| F4 | Testar de novo criar, editar e excluir em cada tela da Configuração | Alto | Revisão |
+| F5 | Testar tirar e devolver o acesso de um usuário até o fim | Alto | Revisão |
+| F6 | Decidir sobre o bloqueio por IP. Navegar usa no máximo 34 pedidos por tela, longe dos 600 por minuto. Um robô que abra cerca de 20 telas por minuto fica 5 minutos sem acesso, e quem avalia pode usar um | Alto | Gabriel |
+| F7 | Decidir o que fazer com as negociações "Teste QA" no banco publicado. Elas enchem o Início e o Funil de quem avalia | Médio | Gabriel |
+| F8 | Decidir se cria outro administrador de teste. Cada conta aceita um login por vez, então duas pessoas no mesmo acesso se derrubam | Médio | Gabriel |
+| F9 | Abrir a proposta e o painel em um celular de verdade | Médio | Gabriel |
+
+## 1. O que reprova
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | App publicado | [pantrex.vercel.app](https://pantrex.vercel.app) responde, com o banco conectado | ⬜ |
+| ⬜ | Repositório entregue e público | Está no GitHub, mas fechado (F1) | ⬜ |
+| ⬜ | Manual entregue | O [texto](manual-como-cotar.md) está pronto. Faltam as imagens novas (F2) | ⬜ |
+| ✅ | Abre em aba anônima | 7 páginas públicas abertas em um navegador limpo | ⬜ |
+| ✅ | O acesso de teste entra | Administrador e vendedor entraram no site publicado | ⬜ |
+| ✅ | Do cliente à proposta, sem travar | Caminho inteiro pela tela, do cadastro ao PDF. Voltar e trocar o veículo também funciona | ⬜ |
+| ✅ | Os 10 casos batem ao centavo | 10 de 10 na tela de Conferência publicada, nos testes e na calculadora independente | ⬜ |
+| ✅ | Os casos que não vimos | 322 casos gerados pela calculadora independente batem com o sistema | ⬜ |
+| ⬜ | Todo botão tem ação | Os 372 botões encontrados nas telas têm ação ligada, e 165 links respondem. Faltam F4 e F5 | ⬜ |
+| ✅ | Sem tela de mentira nem valor no código | Preços, planos e serviços vêm do banco. Busca no código não achou preço fixo | ⬜ |
+| ✅ | Login de verdade | 12 de 12 rotas internas mandam para a entrada quem não entrou | ⬜ |
+| ✅ | Nenhuma chave secreta no código | Nenhuma no código nem em todo o histórico do Git. Só o `.env.example` está no repositório | ⬜ |
+| ✅ | Commits com o Claude | 40 de 40 têm o Claude como coautor | ⬜ |
+
+## 2. Visual (0 a 2 pontos cada) e marca
+
+Os quatro pontos de visual dependem de opinião. Por isso ficam para a revisão.
+
+| Feito | Item | O que já se sabe | Revisão |
+| :---: | --- | --- | :---: |
+| ⬜ | A proposta tem cara de documento | Tem número, emissão, validade e rodapé, e sai em PDF A4 de 2 páginas | ⬜ |
+| ⬜ | Funciona no celular | Nenhuma das 15 telas rola para o lado em 390 e 360 px. Falta o aparelho de verdade (F9) | ⬜ |
+| ⬜ | As telas são consistentes | Mesmos botões, campos, listas, avisos e ícones em todo o painel | ⬜ |
+| ⬜ | O fluxo foi pensado para quem vende | O Início mostra o que fazer hoje. Gerar e enviar a cotação movem o funil sozinhos | ⬜ |
+| ✅ | Marca própria, com nome e identidade | Pantrex: nome, logo, cores e tipografia no site, no painel e na proposta | ⬜ |
+
+## 3. Stack
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | Next.js | Versão 16, no `package.json` | ⬜ |
+| ✅ | TypeScript | Verificação de tipos sem erro | ⬜ |
+| ✅ | Supabase | Banco, login e regras de acesso | ⬜ |
+| ✅ | Construído com IA | Claude Code, registrado nos commits e no README | ⬜ |
+
+## 4. A negociação, passo a passo
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | **Nova negociação:** cliente com nome, celular e e-mail | Pela tela. Dados inválidos são recusados sem perder o que foi digitado | ⬜ |
+| ✅ | Veículo com placa, tipo, marca, modelo, ano, valor FIPE e estado | Pela tela | ⬜ |
+| ✅ | Busca na API da FIPE | Marca, modelo, ano e valor, no site publicado | ⬜ |
+| ✅ | Digitar o valor à mão | Com a FIPE fora do ar ainda dá para cotar | ⬜ |
+| ✅ | **Cotar:** planos lado a lado | Pela tela, com Essencial e Principal | ⬜ |
+| ✅ | Cada plano mostra mensalidade, adesão, participação e serviços | Valores iguais aos dos casos | ⬜ |
+| ✅ | **Ajustar:** escolher o plano | A proposta destaca o escolhido | ⬜ |
+| ✅ | Marcar adicionais | O preço soma na hora e fica igual na proposta | ⬜ |
+| ✅ | Aplicar cupom de 5, 10 ou 15% | Os três testados pela tela | ⬜ |
+| ✅ | Combinar a adesão | O valor combinado aparece na proposta | ⬜ |
+| ✅ | **Gerar a cotação:** ganha um número | Clique duplo gera uma cotação só | ⬜ |
+| ✅ | Vira um retrato que não muda | O banco recusa alterar e apagar, até com a chave do servidor | ⬜ |
+| ✅ | Fora da tabela também grava, sem planos e com o motivo | Teto, ano, modelo sem cobertura e categoria sem faixa | ⬜ |
+| ✅ | **Funil:** a negociação anda entre as etapas | Arrastando o cartão e pelo botão Mover | ⬜ |
+| ✅ | Etapas: Novo lead, Cotação, Em negociação, Venda e Perdida | As cinco no site publicado. Perdida pede o motivo | ⬜ |
+
+## 5. A proposta
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | Link público, sem login | Aberta em um navegador que nunca entrou no sistema | ⬜ |
+| ✅ | Marca da seguradora | Logo e cores da Pantrex | ⬜ |
+| ✅ | Número e validade | Visto na proposta publicada | ⬜ |
+| ✅ | Cliente, veículo, valor FIPE e estado onde circula | Visto na proposta publicada | ⬜ |
+| ✅ | Planos com mensalidade e serviços | Visto na proposta publicada | ⬜ |
+| ✅ | Adesão e participação | Visto na proposta publicada | ⬜ |
+| ✅ | Como falar com o vendedor | Nome, WhatsApp e botão que abre a conversa | ⬜ |
+| ✅ | Cabe na tela do celular | Sem rolagem lateral em 390 e 360 px | ⬜ |
+| ⬜ | Envio pelo WhatsApp | O link leva ao número certo, com a mensagem pronta. Nenhuma mensagem foi enviada de verdade | ⬜ |
+
+## 6. Menus
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | Início, com negociações abertas, propostas enviadas e vendas | Números visíveis no site publicado | ⬜ |
+| ✅ | Funil e Nova negociação | Pela tela | ⬜ |
+| ✅ | Cotações, com o histórico e a proposta de cada uma | Busca por número, cliente e placa | ⬜ |
+| ✅ | Configuração com os 7 cadastros | Todos abrem pelo menu do administrador | ⬜ |
+| ✅ | Configuração só para o administrador | O vendedor foi barrado em 10 de 10 endereços, e o banco recusa a escrita dele | ⬜ |
+| ✅ | Sem login, ninguém vê nem muda nada | Rotas, API e tabelas do banco recusam | ⬜ |
+
+## 7. O que precisa ser editável
+
+Tudo aqui foi criado, editado e excluído pela tela em 15/12. Depois disso, a lista, os campos e os avisos mudaram. É o item F4.
+
+| Feito | Item | O que testar de novo | Revisão |
+| :---: | --- | --- | :---: |
+| 🔁 | Regionais: os estados de cada uma | Trocar um estado de regional e devolver | ⬜ |
+| 🔁 | Bases: as regionais que cada uma atende | Marcar e desmarcar. Base em uso não pode ser excluída | ⬜ |
+| 🔁 | Serviços: nome | Criar, renomear e excluir. Nome repetido é recusado | ⬜ |
+| 🔁 | Adicionais: nome e preço | Mudar o preço e ver a próxima cotação mudar | ⬜ |
+| 🔁 | Planos: o que cada um inclui em cada regional | Tirar um serviço de uma regional e ver na cotação | ⬜ |
+| 🔁 | Planos: os adicionais que cada um oferece | Tirar um adicional e ver na cotação | ⬜ |
+| 🔁 | Tabelas de preços: vigência | Datas que se cruzam geram aviso | ⬜ |
+| 🔁 | Tabelas de preços: o valor de cada faixa | Mudar um valor. Faixas sobrepostas impedem de salvar | ⬜ |
+| 🔁 | Usuários: criar e editar | Editar quem está sem acesso não pode devolver o acesso | ⬜ |
+| ⬜ | Usuários: tirar e devolver o acesso | A tela e a confirmação foram vistas. A gravação não foi testada (F5) | ⬜ |
+
+A lista de veículos é só importada, como o manual permite.
+
+## 8. Dados carregados
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | 5 regionais, 8 bases, 3 planos, 26 serviços e 5 adicionais | Contados no banco publicado | ⬜ |
+| ✅ | 6 categorias e 6 tabelas de preço | Contadas no banco publicado | ⬜ |
+| ✅ | 298 faixas de preço e as listas de veículos | Banco comparado com o `dados.json`. A única diferença é o teto, que sai das faixas | ⬜ |
+| ✅ | Dá para cotar assim que abrir | Cotação feita no sistema sem nenhum preparo | ⬜ |
+
+## 9. Regras do cálculo
+
+Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da calculadora independente e **teste** é o teste próprio da regra em `tests/motor.test.ts` ou `tests/banco.test.ts`.
+
+| Feito | Regra | O que pede | Prova | Revisão |
+| :---: | :---: | --- | --- | :---: |
+| ✅ | R1 | A regional sai do estado. Fora de todas: `uf_sem_regional` | Casos e amostra | ⬜ |
+| ✅ | R2 | Sem estado, só cota a base com uma regional. Senão: `uf_obrigatoria` | Amostra e teste | ⬜ |
+| ✅ | R3 | A base precisa atender a regional: `regional_fora_da_base`, `base_inexistente` | Amostra e teste | ⬜ |
+| ✅ | R4 | Tabela vigente na data, com as duas pontas. Vale a mais recente. Nenhuma: `sem_tabela_vigente` | P01, P08, amostra e teste | ⬜ |
+| ✅ | R5 | O tipo define as categorias. Caminhão não consulta lista | P01, P05 e amostra | ⬜ |
+| ✅ | R6 | Cada tabela usa a própria lista de veículos | P08 | ⬜ |
+| ✅ | R7 | Compara sem acento, caixa nem pontuação | Casos e teste | ⬜ |
+| ✅ | R8 | Versão exata, depois família mais longa, depois desempate. Senão: `nao_coberto` | Casos, amostra e teste | ⬜ |
+| ✅ | R9 | Ano mínimo da marca: `ano_nao_coberto`. Sem ano, não confere | Amostra e teste | ⬜ |
+| ✅ | R10 | Faixa com as duas pontas. Categoria sem faixa: `sem_faixa` | P02 e amostra | ⬜ |
+| ✅ | R11 | Acima do teto não cota e informa o teto: `acima_do_teto` | P06, amostra e teste | ⬜ |
+| ✅ | R12 | Planos com preço na faixa e na regional, em ordem | Casos e teste | ⬜ |
+| ✅ | R13 | `sem_plano_na_faixa` e `plano_indisponivel` | Amostra e teste | ⬜ |
+| ✅ | R14 | Adesão da faixa ou, se vazia, a padrão da tabela | P01 e teste | ⬜ |
+| ✅ | R15 | Participação única, fixa ou percentual da FIPE | Casos | ⬜ |
+| ✅ | R16 | Rastreador só informa, sem preço | Teste | ⬜ |
+| ✅ | R17 | Meio centavo para cima | P10 e teste | ⬜ |
+| ✅ | R18 | Serviços do plano naquela regional, na ordem e com o detalhe | Casos e teste | ⬜ |
+| ✅ | R19 | Adicionais da composição, com o preço dela. O de fora é ignorado | P07 e teste | ⬜ |
+| ✅ | R20 | Adicional soma só na mensalidade final | P07 e teste | ⬜ |
+| ✅ | R21 | Adicionais que se excluem: `adicionais_conflitantes` | Teste, com conflito criado para isso | ⬜ |
+| ✅ | R22 | Cupom de 5, 10 ou 15% só na mensalidade final. Outro: `entrada_invalida` | P10, amostra e teste | ⬜ |
+| ✅ | R23 | Adesão combinada de zero para cima, com a original guardada | Teste | ⬜ |
+| ✅ | R24 | Mensalidade não é editável | A tela envia só as escolhas. O servidor calcula | ⬜ |
+| ✅ | R25 | Vale até a data da cotação + 7 dias | Casos e teste | ⬜ |
+| ✅ | R26 | O retrato guarda tudo e nunca muda | Campos vistos no banco publicado e teste | ⬜ |
+
+## 10. Antes de entregar
+
+É a lista da última página do manual.
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | O app abre numa aba anônima | Seção 1 | ⬜ |
+| ✅ | O login de teste entra | Seção 1 | ⬜ |
+| ⬜ | Repositório público, com commits de IA | Os commits estão certos. Falta abrir o repositório (F1) | ⬜ |
+| ✅ | Nenhuma chave secreta no código | Seção 1 | ⬜ |
+| ✅ | Sem login, ninguém mexe na Configuração | Seção 6 | ⬜ |
+| ✅ | Tabelas carregadas | Seção 8 | ⬜ |
+| ✅ | Os 10 casos batem ao centavo | Seção 1 | ⬜ |
+| ✅ | Do cliente à proposta, e a negociação aparece no funil | Seção 4 | ⬜ |
+| ⬜ | Todo botão faz alguma coisa | Faltam F4 e F5 | ⬜ |
+| ✅ | A proposta abre sem login, no celular | Seção 5, em tela simulada | ⬜ |
+| ⬜ | README com como rodar o projeto | Está [escrito](../README.md). Falta alguém seguir os passos em um projeto novo do Supabase | ⬜ |
+| ⬜ | O manual no link enviado | Faltam F1 e F2 | ⬜ |
+| ⬜ | Um usuário de teste para cada perfil, no envio | Os usuários existem. Falta informar na página do teste (F3) | ⬜ |
+| ✅ | Observações: o que ficou de fora e as decisões | [Observações da entrega](observacoes.md) | ⬜ |
+
+## 11. Além do pedido
+
+| Feito | Item | Prova | Revisão |
+| :---: | --- | --- | :---: |
+| ✅ | Um login por conta: entrar em outro aparelho derruba o anterior | Dois navegadores com a mesma conta | ⬜ |
+| ⬜ | O login vale 3 dias | A regra está no banco. Ninguém esperou o prazo passar | ⬜ |
+| ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. Veja F6 | ⬜ |
+| ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado | ⬜ |
+| ⬜ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. Falta o resto | ⬜ |
+
+## Para quem for revisar
+
+- **Leia primeiro** o [playbook](../data/playbook.md). Se este checklist disser outra coisa, vale o playbook.
+- **Não confie na coluna Feito.** Teste de novo e anote o que viu.
+- **O banco é um só, o publicado.** Rodar na máquina também grava nele. Não apague nem mude preços sem o Gabriel autorizar, e desfaça o que criar.
+- **Vá devagar no site publicado.** Mais de 600 pedidos por minuto bloqueiam o seu IP por 5 minutos.
+- **Use uma conta por vez.** Os testes automáticos também entram com os usuários de teste e derrubam quem estiver usando.
+
+| Comando | O que confere |
+| --- | --- |
+| `npm run verificar` | Testes, tipos, lint e build |
+| `npm test` | Só os testes, com os 10 casos, a amostra e as regras de acesso do banco |
+
+Para conferir um caso novo, entre como administrador, abra **Configuração › Conferência** e cole o JSON.

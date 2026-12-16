@@ -11,6 +11,7 @@ Motor de cotações de proteção veicular: o vendedor cadastra o cliente e o ve
 | [Como fazer uma cotação](docs/manual-como-cotar.md) | O passo a passo do vendedor, com imagens |
 | [Observações da entrega](docs/observacoes.md) | Decisões, o que ficou de fora e como conferir os casos |
 | [Requisitos](docs/requisitos.md) | O que o sistema faz e como cada item foi provado |
+| [Checklist do teste](docs/checklist-do-teste.md) | Cada ponto que o teste pede, o que está provado e o que falta |
 | [Playbook](data/playbook.md) | As regras do cálculo |
 
 Construído com Next.js, TypeScript e Supabase, em parceria com o Claude Code.
