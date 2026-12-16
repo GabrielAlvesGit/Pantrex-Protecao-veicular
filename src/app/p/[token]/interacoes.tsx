@@ -16,7 +16,7 @@ export function MarcarVisualizacao({ token }: { token: string }) {
 
 export function BotaoDeImprimir() {
   return (
-    <Botao estilo="secundario" onClick={() => window.print()}>
+    <Botao estilo="secundario" icone="imprimir" onClick={() => window.print()}>
       Salvar em PDF ou imprimir
     </Botao>
   );

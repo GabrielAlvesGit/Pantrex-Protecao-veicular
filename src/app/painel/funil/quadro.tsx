@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { useOptimistic, useRef, useState, useTransition, type PointerEvent as EventoDoPonteiro } from "react";
 import { MotivoDaPerda, MoverEtapa, type AcaoDeMover } from "@/components/painel/mover-etapa";
-import { Aviso } from "@/components/ui/aviso";
 import { Botao } from "@/components/ui/botao";
 import { CampoDeBusca, Selecao } from "@/components/ui/campo";
+import { ComIcone, Icone, type NomeDoIcone } from "@/components/ui/icone";
+import { fazer } from "@/components/ui/toast";
 import { ETAPAS, ORDEM_DAS_ETAPAS, type Etapa } from "@/domain/negociacao";
 import { normalizar } from "@/domain/motor/basico";
+import type { TipoDeVeiculo } from "@/domain/tipos";
 import { dataBr, reais } from "@/lib/formato";
 
 export interface CartaoDoFunil {
   id: string;
   etapa: Etapa;
+  tipo: TipoDeVeiculo;
   cliente: string;
   placa: string;
   veiculo: string;
@@ -39,6 +42,21 @@ const COR: Record<Etapa, string> = {
   perdida: "bg-perigo",
 };
 
+const ICONE_DA_ETAPA: Record<Etapa, NomeDoIcone> = {
+  novo_lead: "cliente",
+  cotacao: "cotacoes",
+  em_negociacao: "conversa",
+  venda: "vendas",
+  perdida: "perdida",
+};
+const ICONE_DA_SITUACAO: Record<Situacao, NomeDoIcone> = {
+  sem_cotacao: "cotacoes",
+  valendo: "visto",
+  vencendo: "relogio",
+  vencida: "calendario",
+  fora: "alerta",
+};
+
 // Negócio encerrado: a validade da proposta não pede mais nada de ninguém
 const encerrada = (c: CartaoDoFunil) => c.etapa === "venda" || c.etapa === "perdida";
 const esta = (c: CartaoDoFunil, situacao: Situacao) => c.situacao === situacao && !encerrada(c);
@@ -52,7 +70,6 @@ export function Quadro({ cartoes, mover }: { cartoes: CartaoDoFunil[]; mover: Ac
     lista.map((c) => (c.id === id ? { ...c, etapa: para } : c)),
   );
   const [, iniciar] = useTransition();
-  const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
   const [situacao, setSituacao] = useState<Situacao | null>(null);
   const [vendedor, setVendedor] = useState("");
@@ -77,7 +94,7 @@ export function Quadro({ cartoes, mover }: { cartoes: CartaoDoFunil[]; mover: Ac
     if (para === "perdida") return setPerdendo(cartao);
     iniciar(async () => {
       moverNaTela({ id: cartao.id, para });
-      setErro((await mover(cartao.id, para)).erro ?? "");
+      await fazer(() => mover(cartao.id, para), `${cartao.cliente} foi para ${ETAPAS[para]}.`);
     });
   };
 
@@ -137,9 +154,10 @@ export function Quadro({ cartoes, mover }: { cartoes: CartaoDoFunil[]; mover: Ac
               type="button"
               aria-pressed={situacao === s}
               onClick={() => setSituacao(situacao === s ? null : s)}
-              className="min-h-10 cursor-pointer rounded-full border border-linha bg-papel px-3.5 font-medium hover:border-indigo aria-pressed:border-indigo-forte aria-pressed:bg-indigo-forte aria-pressed:text-white"
+              className="flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-linha bg-papel px-3 font-medium hover:border-indigo aria-pressed:border-indigo-forte aria-pressed:bg-indigo-forte aria-pressed:text-white"
             >
-              {SITUACOES[s]} <span className="dinheiro ml-0.5 opacity-75">{achados.filter((c) => esta(c, s)).length}</span>
+              <Icone nome={ICONE_DA_SITUACAO[s]} className="size-4" />
+              {SITUACOES[s]} <span className="dinheiro opacity-75">{achados.filter((c) => esta(c, s)).length}</span>
             </button>
           ))}
         </div>
@@ -162,7 +180,6 @@ export function Quadro({ cartoes, mover }: { cartoes: CartaoDoFunil[]; mover: Ac
           </Botao>
         )}
       </div>
-      {erro && <Aviso tom="perigo" className="mb-5">{erro}</Aviso>}
 
       <div role="tablist" aria-label="Etapas" className="mb-5 flex flex-wrap gap-2 lg:hidden">
         {ORDEM_DAS_ETAPAS.map((e) => (
@@ -200,9 +217,10 @@ export function Quadro({ cartoes, mover }: { cartoes: CartaoDoFunil[]; mover: Ac
             >
               <span aria-hidden="true" className={`hidden h-1 shrink-0 lg:block ${COR[etapa]}`} />
               <div className="px-4 pt-3 pb-2 max-lg:hidden">
-                <h2 className="flex items-center justify-between gap-2 font-texto font-semibold">
+                <h2 className="flex items-center gap-2 font-texto font-semibold">
+                  <Icone nome={ICONE_DA_ETAPA[etapa]} className="size-5 text-indigo-forte" />
                   {ETAPAS[etapa]}
-                  <span className="dinheiro grid h-6 min-w-6 place-items-center rounded-full bg-papel px-2 text-sm text-indigo-fundo">{lista.length}</span>
+                  <span className="dinheiro ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-papel px-2 text-sm text-indigo-fundo">{lista.length}</span>
                 </h2>
                 <p className="dinheiro min-h-5 text-sm text-grafite">{soma ? `${reais(soma)} por mês` : null}</p>
               </div>
@@ -260,7 +278,10 @@ function Cartao({ cartao: c, mover }: { cartao: CartaoDoFunil; mover: AcaoDeMove
       {/* Sem prefetch: um funil cheio pediria centenas de páginas de uma vez */}
       <Link href={`/painel/negociacoes/${c.id}`} prefetch={false} draggable={false} className="block hover:text-indigo-forte">
         <strong className="block leading-snug wrap-anywhere">{c.cliente}</strong>
-        <span className="mt-0.5 line-clamp-1 text-sm text-grafite" title={c.veiculo}>{c.veiculo}</span>
+        <span className="mt-1 flex items-center gap-1.5 text-sm text-grafite" title={c.veiculo}>
+          <Icone nome={c.tipo} className="size-4 text-indigo" />
+          <span className="truncate">{c.veiculo}</span>
+        </span>
       </Link>
       {c.mensalidade !== null && (
         <p className="dinheiro mt-2.5 text-lg font-bold">
@@ -271,7 +292,7 @@ function Cartao({ cartao: c, mover }: { cartao: CartaoDoFunil; mover: AcaoDeMove
         <Validade cartao={c} />
         <MoverEtapa compacto negociacao={c.id} cliente={c.cliente} etapa={c.etapa} mover={mover} />
       </div>
-      {c.vendedor && <p className="mt-2 truncate border-t border-linha pt-2 text-sm text-grafite">{c.vendedor}</p>}
+      {c.vendedor && <p className="mt-2 border-t border-linha pt-2 text-sm text-grafite"><ComIcone nome="cliente">{c.vendedor}</ComIcone></p>}
     </div>
   );
 }
@@ -288,5 +309,10 @@ function Validade({ cartao }: { cartao: CartaoDoFunil }) {
   const { situacao, validaAte } = cartao;
   const dia = validaAte && dataBr(validaAte).slice(0, 5);
   const texto = !dia ? (situacao === "fora" ? "Fora da tabela" : "Sem cotação") : situacao === "vencida" ? `Venceu ${dia}` : `Até ${dia}`;
-  return <span className={`rounded-full px-2 py-1 text-xs font-semibold whitespace-nowrap ${encerrada(cartao) ? "bg-nevoa text-grafite" : TOM[situacao]}`}>{texto}</span>;
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold whitespace-nowrap ${encerrada(cartao) ? "bg-nevoa text-grafite" : TOM[situacao]}`}>
+      <Icone nome={ICONE_DA_SITUACAO[situacao]} className="size-3.5" />
+      {texto}
+    </span>
+  );
 }

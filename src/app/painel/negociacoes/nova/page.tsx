@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Nova negociação" };
 export default async function NovaNegociacao() {
   await exigirSessao();
   return (
-    <Pagina titulo="Nova negociação" descricao="Com o nome, o celular e o veículo já dá para cotar. O resto você completa depois.">
+    <Pagina icone="mais" titulo="Nova negociação" descricao="Com o nome, o celular e o veículo já dá para cotar. O resto você completa depois.">
       <FormularioDaNegociacao marcas={await lerNomesDeMarcas()} />
     </Pagina>
   );

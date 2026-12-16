@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listarPendencias, MOTIVOS } from "@/application/pendencias";
+import { listarPendencias, MOTIVOS, type MotivoDaPendencia } from "@/application/pendencias";
 import { Pagina } from "@/components/painel/pagina";
 import { Aviso, Vazio } from "@/components/ui/aviso";
 import { BotaoLink } from "@/components/ui/botao";
-import { Icone } from "@/components/ui/icone";
+import { ComIcone, Icone, type NomeDoIcone } from "@/components/ui/icone";
 import { ETAPAS, ETAPAS_ABERTAS } from "@/domain/negociacao";
 import { lerNumerosDoInicio, listarNegociacoes } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
@@ -13,6 +13,14 @@ import { dataBr, hojeEmSaoPaulo, inicioDoMes, reais } from "@/lib/formato";
 export const metadata: Metadata = { title: "Início" };
 
 const MOSTRADAS = 12;
+
+const ICONE_DO_MOTIVO: Record<MotivoDaPendencia, NomeDoIcone> = {
+  vence_hoje: "relogio",
+  vencendo: "relogio",
+  vencida: "calendario",
+  sem_envio: "enviadas",
+  sem_cotacao: "cotacoes",
+};
 
 function cumprimentar(): string {
   const hora = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(new Date()));
@@ -70,7 +78,7 @@ export default async function Inicio({ searchParams }: PageProps<"/painel">) {
 
       <div className="mt-10 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="titulo-hoje">
-          <h2 id="titulo-hoje" className="text-2xl font-bold">Para fazer hoje</h2>
+          <h2 id="titulo-hoje" className="flex items-center gap-2.5 text-2xl font-bold"><Icone nome="relogio" className="size-6 text-indigo-forte" /> Para fazer hoje</h2>
           {pendencias.length === 0 ? (
             <div className="mt-5">
               <Vazio titulo={numeros.abertas ? "Tudo em dia" : "Comece pelo primeiro cliente"}>
@@ -89,20 +97,33 @@ export default async function Inicio({ searchParams }: PageProps<"/painel">) {
                   const cotar = motivo === "sem_cotacao" || motivo === "vencida";
                   return (
                     <li key={n.id} className="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
-                      <div className="min-w-0">
-                        <Link href={`/painel/negociacoes/${n.id}`} className="font-semibold hover:text-indigo-forte">{n.cliente_nome}</Link>
-                        <p className="truncate text-sm text-grafite">{n.marca} {n.modelo}</p>
+                      <div className="flex min-w-0 items-center gap-4">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ceu-claro text-indigo-forte"><Icone nome={n.tipo} /></span>
+                        <div className="min-w-0">
+                          <Link href={`/painel/negociacoes/${n.id}`} className="font-semibold hover:text-indigo-forte">{n.cliente_nome}</Link>
+                          <p className="truncate text-sm text-grafite">{n.marca} {n.modelo}</p>
+                        </div>
                       </div>
                       <div>
-                        <p className={motivo === "vence_hoje" || motivo === "vencida" ? "font-medium text-perigo" : ""}>
+                        <p className={`flex items-center gap-1.5 ${motivo === "vence_hoje" || motivo === "vencida" ? "font-medium text-perigo" : ""}`}>
+                          <Icone nome={ICONE_DO_MOTIVO[motivo]} className="size-4" />
                           {MOTIVOS[motivo]}
                           {motivo === "vencendo" && ultima?.valida_ate && `: ${dataBr(ultima.valida_ate)}`}
                         </p>
                         <p className="dinheiro text-sm text-grafite">
-                          {ultima?.mensalidade_centavos ? `${reais(ultima.mensalidade_centavos)} por mês` : `Contato de ${dataBr(hojeEmSaoPaulo(new Date(n.criado_em)))}`}
+                          {ultima?.mensalidade_centavos ? (
+                            <ComIcone nome="valor">{reais(ultima.mensalidade_centavos)} por mês</ComIcone>
+                          ) : (
+                            <ComIcone nome="cliente">Contato de {dataBr(hojeEmSaoPaulo(new Date(n.criado_em)))}</ComIcone>
+                          )}
                         </p>
                       </div>
-                      <BotaoLink estilo="secundario" href={`/painel/negociacoes/${n.id}${cotar ? "/cotar" : ""}`} className="max-md:justify-self-start md:w-40">
+                      <BotaoLink
+                        estilo="secundario"
+                        icone={cotar ? "cotacoes" : motivo === "sem_envio" ? "enviadas" : "conversa"}
+                        href={`/painel/negociacoes/${n.id}${cotar ? "/cotar" : ""}`}
+                        className="max-md:justify-self-start md:w-48"
+                      >
                         {cotar ? "Cotar agora" : motivo === "sem_envio" ? "Enviar proposta" : "Chamar o cliente"}
                       </BotaoLink>
                     </li>
@@ -120,7 +141,7 @@ export default async function Inicio({ searchParams }: PageProps<"/painel">) {
         </section>
 
         <section aria-labelledby="titulo-funil" className="rounded-cartao border border-linha bg-papel p-6">
-          <h2 id="titulo-funil" className="text-xl font-bold">Funil agora</h2>
+          <h2 id="titulo-funil" className="flex items-center gap-2.5 text-xl font-bold"><Icone nome="funil" className="size-5 text-indigo-forte" /> Funil agora</h2>
           <ul className="mt-4 space-y-5">
             {etapas.map(({ etapa, quantas, soma }) => (
               <li key={etapa}>
@@ -134,7 +155,7 @@ export default async function Inicio({ searchParams }: PageProps<"/painel">) {
               </li>
             ))}
           </ul>
-          <BotaoLink estilo="secundario" href="/painel/funil" className="mt-6 w-full">Abrir o funil</BotaoLink>
+          <BotaoLink estilo="secundario" icone="seguir" href="/painel/funil" className="mt-6 w-full">Abrir o funil</BotaoLink>
         </section>
       </div>
     </Pagina>

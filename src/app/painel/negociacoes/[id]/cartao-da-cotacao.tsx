@@ -1,6 +1,7 @@
 import { EnviarProposta } from "@/components/painel/enviar-proposta";
 import { SeloDaCotacao } from "@/components/painel/selo-da-cotacao";
 import { BotaoLink } from "@/components/ui/botao";
+import { ComIcone } from "@/components/ui/icone";
 import { explicarForaDaTabela, type Cotacao, type Negociacao } from "@/domain/negociacao";
 import { linkDaProposta } from "@/infrastructure/site";
 import { dataBr, dataHoraBr, hojeEmSaoPaulo, numeroDaCotacao, reais } from "@/lib/formato";
@@ -17,7 +18,7 @@ export function CartaoDaCotacao({ cotacao: c, negociacao, atual }: { cotacao: Co
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div>
           <h3 className="dinheiro font-texto text-lg font-semibold">Nº {numeroDaCotacao(c.numero)}</h3>
-          <p className="text-sm text-grafite">Gerada em {dataHoraBr(c.criado_em)}</p>
+          <p className="text-sm text-grafite"><ComIcone nome="calendario">Gerada em {dataHoraBr(c.criado_em)}</ComIcone></p>
         </div>
         <SeloDaCotacao status={c.status} validaAte={c.valida_ate} hoje={hoje} />
       </div>
@@ -47,13 +48,13 @@ export function CartaoDaCotacao({ cotacao: c, negociacao, atual }: { cotacao: Co
             ))}
           </ul>
           <p className="dinheiro mt-3 text-sm text-grafite">
-            Participação de {reais(resultado.participacao.valor_centavos)}. {c.retrato.tabela.nome}, base {c.retrato.base.nome}.
+            <ComIcone nome="tabelas">Participação de {reais(resultado.participacao.valor_centavos)}. {c.retrato.tabela.nome}, base {c.retrato.base.nome}.</ComIcone>
           </p>
           <div className="mt-6">
             {vencida ? (
               <div className="flex flex-wrap gap-3">
-                <BotaoLink href={`/painel/negociacoes/${negociacao.id}/cotar`}>Cotar de novo</BotaoLink>
-                <BotaoLink estilo="secundario" href={linkDaProposta(c.token)} target="_blank">Ver proposta</BotaoLink>
+                <BotaoLink icone="cotacoes" href={`/painel/negociacoes/${negociacao.id}/cotar`}>Cotar de novo</BotaoLink>
+                <BotaoLink estilo="secundario" icone="ver" href={linkDaProposta(c.token)} target="_blank">Ver proposta</BotaoLink>
               </div>
             ) : (
               <EnviarProposta

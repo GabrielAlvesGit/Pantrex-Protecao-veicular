@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Botao, BotaoLink } from "@/components/ui/botao";
 import { Entrada, Opcoes, Selecao } from "@/components/ui/campo";
+import { avisar, fecharErros, tentar } from "@/components/ui/toast";
 import { explicarForaDaTabela, MENSAGEM_DE_ERRO, type Ajustes } from "@/domain/negociacao";
 import type { ResultadoDaCotacao } from "@/domain/tipos";
 import { dataBr, reais } from "@/lib/formato";
@@ -20,8 +21,6 @@ const CUPONS = [
 const semChave = <T,>(objeto: Record<string, T>, chave: string) =>
   Object.fromEntries(Object.entries(objeto).filter(([k]) => k !== chave));
 
-const trazerParaATela = (aviso: HTMLElement | null) => aviso?.scrollIntoView({ block: "center" });
-
 /** Guarda as escolhas e mostra o que o servidor calculou. Nenhum preço é feito aqui. */
 export function Cotador({
   negociacaoId, ajustesIniciais, calculoInicial, bases, podeTrocarBase, categorias, conflitos,
@@ -37,7 +36,6 @@ export function Cotador({
   const [ajustes, setAjustes] = useState(ajustesIniciais);
   const [calculo, setCalculo] = useState(calculoInicial);
   const [recado, setRecado] = useState("");
-  const [falha, setFalha] = useState("");
   const [adesaoIlegivel, setAdesaoIlegivel] = useState<string | null>(null);
   const [calculando, iniciarCalculo] = useTransition();
   const [gerando, iniciarGeracao] = useTransition();
@@ -53,11 +51,12 @@ export function Cotador({
     const meu = ++ultimoPedido.current;
     setAguardando(false);
     iniciarCalculo(async () => {
-      const r = await calcular(negociacaoId, novos);
+      const r = await tentar(() => calcular(negociacaoId, novos));
       // Chegou tarde: já há uma escolha mais nova
       if (meu !== ultimoPedido.current) return;
-      if ("falha" in r) return setFalha(r.falha);
-      setFalha("");
+      if ("falha" in r) return avisar(r.falha);
+      if (!("resultado" in r)) return avisar(r.erro ?? "");
+      fecharErros();
       if (r.resultado.status === "erro" && r.resultado.codigo === "plano_indisponivel") {
         setRecado("O plano que estava escolhido não existe nessa data ou base. Escolha outro.");
         const semPlano = { ...novos, plano: null };
@@ -87,11 +86,11 @@ export function Cotador({
   const gravar = () => {
     const de = JSON.stringify(ajustes);
     if (chave.current.de !== de) chave.current = { de, valor: crypto.randomUUID() };
-    setFalha("");
+    fecharErros();
     iniciarGeracao(async () => {
-      const r = await gerar(negociacaoId, ajustes, chave.current.valor, calculo.resumo);
-      setFalha(r.erro);
-      if (r.novo) setCalculo(r.novo);
+      const r = await tentar(() => gerar(negociacaoId, ajustes, chave.current.valor, calculo.resumo));
+      avisar(r.erro ?? "");
+      if ("novo" in r && r.novo) setCalculo(r.novo);
     });
   };
 
@@ -105,6 +104,7 @@ export function Cotador({
       <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
         <Opcoes
           rotulo="Cupom"
+          icone="cupom"
           nome="cupom"
           valor={String(ajustes.cupom_pct ?? 0)}
           opcoes={CUPONS}
@@ -112,13 +112,14 @@ export function Cotador({
         />
         <Entrada
           rotulo="Data da cotação"
+          icone="calendario"
           type="date"
           value={ajustes.data}
           onChange={(e) => mudar({ data: e.target.value }, 400)}
           className="w-44"
         />
         {podeTrocarBase && (
-          <Selecao rotulo="Base de vendas" value={ajustes.base} onChange={(e) => mudar({ base: e.target.value })} className="w-60 max-w-full">
+          <Selecao rotulo="Base de vendas" icone="bases" value={ajustes.base} onChange={(e) => mudar({ base: e.target.value })} className="w-60 max-w-full">
             {bases.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
           </Selecao>
         )}
@@ -126,7 +127,6 @@ export function Cotador({
 
       <div className="mt-8 space-y-5">
         {recado && <Aviso tom="atencao">{recado}</Aviso>}
-        {falha && <div ref={trazerParaATela}><Aviso tom="perigo">{falha}</Aviso></div>}
 
         {resultado.status === "erro" && <Aviso tom="perigo" titulo="Não dá para cotar assim">{MENSAGEM_DE_ERRO[resultado.codigo]}</Aviso>}
 
@@ -179,7 +179,7 @@ export function Cotador({
       </div>
 
       {resultado.status !== "erro" && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-papel lg:left-60">
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-linha bg-papel lg:left-64">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3 md:px-8 md:py-4">
             <div aria-live="polite" className={`suave min-w-0 ${atualizando ? "opacity-50" : ""}`}>
               {resultado.status === "fora_da_tabela" ? (
@@ -200,6 +200,7 @@ export function Cotador({
             </div>
             <Botao
               estilo="destaque"
+              icone="cotacoes"
               ocupado={gerando}
               disabled={atualizando || adesaoIlegivel !== null}
               onClick={gravar}

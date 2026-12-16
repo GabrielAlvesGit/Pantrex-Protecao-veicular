@@ -4,6 +4,7 @@ import { MoverEtapa } from "@/components/painel/mover-etapa";
 import { Pagina } from "@/components/painel/pagina";
 import { Aviso, Vazio } from "@/components/ui/aviso";
 import { BotaoLink } from "@/components/ui/botao";
+import { ComIcone, Icone, type NomeDoIcone } from "@/components/ui/icone";
 import { ETAPAS, TIPOS_DE_VEICULO, type Etapa } from "@/domain/negociacao";
 import { lerCotacoesDaNegociacao, lerEventos, lerNegociacao, type Evento } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
@@ -23,29 +24,30 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
   const nova = cotacoes.find((c) => String(c.numero) === gerada);
   const [ultima, ...anteriores] = cotacoes;
   const dadosDoVeiculo = [
-    [TIPOS_DE_VEICULO[negociacao.tipo], `${negociacao.marca} ${negociacao.modelo}`],
-    ["Ano", negociacao.ano_modelo ?? "Não informado"],
-    ["Valor FIPE", reais(negociacao.valor_fipe_centavos)],
-    ["Placa", negociacao.placa ?? "Não informada"],
-    ["Circula em", ESTADOS[negociacao.uf]],
+    [negociacao.tipo, TIPOS_DE_VEICULO[negociacao.tipo], `${negociacao.marca} ${negociacao.modelo}`],
+    ["calendario", "Ano", negociacao.ano_modelo ?? "Não informado"],
+    ["valor", "Valor FIPE", reais(negociacao.valor_fipe_centavos)],
+    ["placa", "Placa", negociacao.placa ?? "Não informada"],
+    ["regionais", "Circula em", ESTADOS[negociacao.uf]],
   ] as const;
 
   return (
     <Pagina
       titulo={negociacao.cliente_nome}
+      icone="cliente"
       descricao={
-        <>
+        <span className="flex flex-wrap gap-x-5 gap-y-1">
           <a
             href={linkDoWhatsapp(negociacao.cliente_celular)}
             target="_blank"
             rel="noreferrer"
             className="dinheiro font-semibold whitespace-nowrap text-indigo-forte underline underline-offset-4"
           >
-            {celularBr(negociacao.cliente_celular)}
+            <ComIcone nome="telefone">{celularBr(negociacao.cliente_celular)}</ComIcone>
           </a>
-          {negociacao.cliente_email && <span className="break-all">, {negociacao.cliente_email}</span>}
-          {perfil.papel === "admin" && negociacao.vendedor && <span className="block">Vendedor: {negociacao.vendedor.nome}</span>}
-        </>
+          {negociacao.cliente_email && <ComIcone nome="email" className="break-all">{negociacao.cliente_email}</ComIcone>}
+          {perfil.papel === "admin" && negociacao.vendedor && <ComIcone nome="usuarios">Vendedor: {negociacao.vendedor.nome}</ComIcone>}
+        </span>
       }
       acoes={<MoverEtapa negociacao={negociacao.id} cliente={negociacao.cliente_nome} etapa={negociacao.etapa} mover={mover} />}
     >
@@ -65,14 +67,14 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
           <section aria-labelledby="titulo-cotacao">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 id="titulo-cotacao" className="text-2xl font-bold">Cotação atual</h2>
-              {ultima && <BotaoLink estilo="secundario" href={`/painel/negociacoes/${id}/cotar`}>Nova cotação</BotaoLink>}
+              {ultima && <BotaoLink estilo="secundario" icone="mais" href={`/painel/negociacoes/${id}/cotar`}>Nova cotação</BotaoLink>}
             </div>
             {ultima ? (
               <CartaoDaCotacao cotacao={ultima} negociacao={negociacao} atual />
             ) : (
               <Vazio titulo="Ainda sem cotação">
                 <p>O contato já está salvo. Falta mostrar os preços para o cliente.</p>
-                <BotaoLink estilo="destaque" href={`/painel/negociacoes/${id}/cotar`}>Ver os preços</BotaoLink>
+                <BotaoLink estilo="destaque" icone="valor" href={`/painel/negociacoes/${id}/cotar`}>Ver os preços</BotaoLink>
               </Vazio>
             )}
           </section>
@@ -91,12 +93,12 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
           <section aria-labelledby="titulo-veiculo" className="rounded-cartao border border-linha bg-papel p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 id="titulo-veiculo" className="text-xl font-bold">Veículo</h2>
-              <BotaoLink estilo="discreto" href={`/painel/negociacoes/${id}/editar`}>Editar dados</BotaoLink>
+              <BotaoLink estilo="discreto" icone="editar" href={`/painel/negociacoes/${id}/editar`}>Editar dados</BotaoLink>
             </div>
             <dl className="divide-y divide-linha border-t border-linha">
-              {dadosDoVeiculo.map(([nome, valor]) => (
+              {dadosDoVeiculo.map(([icone, nome, valor]) => (
                 <div key={nome} className="flex justify-between gap-6 py-2.5">
-                  <dt className="text-grafite">{nome}</dt>
+                  <dt className="shrink-0 text-grafite"><ComIcone nome={icone}>{nome}</ComIcone></dt>
                   <dd className="dinheiro text-right font-medium">{valor}</dd>
                 </div>
               ))}
@@ -105,9 +107,12 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
 
           <section aria-labelledby="titulo-historico" className="rounded-cartao border border-linha bg-papel p-5">
             <h2 id="titulo-historico" className="mb-3 text-xl font-bold">Histórico</h2>
-            <ol className="space-y-4 border-l-2 border-linha pl-5">
+            <ol className="ml-3.5 space-y-5 border-l-2 border-linha pl-5">
               {eventos.map((e) => (
-                <li key={e.id} className="relative before:absolute before:top-1.5 before:-left-[27px] before:size-3 before:rounded-full before:border-2 before:border-papel before:bg-indigo">
+                <li key={e.id} className="relative">
+                  <span className="absolute -top-0.5 -left-[35px] grid size-7 place-items-center rounded-full border border-linha bg-papel text-indigo-forte">
+                    <Icone nome={ICONE_DO_EVENTO[e.tipo]} className="size-4" />
+                  </span>
                   {contar(e)}
                   <time dateTime={e.criado_em} className="block text-sm text-grafite">{dataHoraBr(e.criado_em)}</time>
                 </li>
@@ -119,6 +124,15 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
     </Pagina>
   );
 }
+
+const ICONE_DO_EVENTO: Record<Evento["tipo"], NomeDoIcone> = {
+  criada: "cliente",
+  editada: "editar",
+  cotacao: "cotacoes",
+  envio: "enviadas",
+  visualizacao: "ver",
+  etapa: "funil",
+};
 
 function contar(e: Evento): string {
   const numero = e.cotacao ? ` ${numeroDaCotacao(e.cotacao.numero)}` : "";

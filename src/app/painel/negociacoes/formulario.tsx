@@ -3,10 +3,10 @@
 import { useState, type ReactNode } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Botao } from "@/components/ui/botao";
-import { Busca, type ItemDaBusca } from "@/components/ui/busca";
+import { Busca, Sugestoes, type ItemDaBusca } from "@/components/ui/busca";
 import { CampoDinheiro, Entrada, Selecao } from "@/components/ui/campo";
 import { useFormulario } from "@/components/ui/formulario";
-import { Icone, type NomeDoIcone } from "@/components/ui/icone";
+import { ComIcone, Icone, type NomeDoIcone } from "@/components/ui/icone";
 import { TIPOS_DE_VEICULO, type Negociacao } from "@/domain/negociacao";
 import type { TipoDeVeiculo } from "@/domain/tipos";
 import { celularBr, ESTADOS, limparCelular, limparPlaca, reais, valorParaCampo } from "@/lib/formato";
@@ -27,7 +27,7 @@ const TIPOS = Object.entries(TIPOS_DE_VEICULO).map(([valor, nome]) => ({ valor: 
 const nomeDoAno = (nome: string) => nome.replace(/^32000/, "Zero km");
 
 export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Negociacao; marcas: string[] }) {
-  const { retorno, erros, enviando, form } = useFormulario(salvar);
+  const { erros, enviando, form } = useFormulario(salvar);
 
   const [nome, setNome] = useState(negociacao?.cliente_nome ?? "");
   const [uf, setUf] = useState(negociacao?.uf ?? "");
@@ -97,9 +97,10 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
       <div className="min-w-0 space-y-6">
         <Bloco titulo="Cliente" icone="cliente">
           <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-            <Entrada rotulo="Nome" name="cliente_nome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="off" erro={erros.cliente_nome} className="sm:col-span-2" />
+            <Entrada rotulo="Nome" icone="cliente" name="cliente_nome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="off" erro={erros.cliente_nome} className="sm:col-span-2" />
             <Entrada
               rotulo="Celular com DDD"
+                icone="telefone"
               name="cliente_celular"
               type="tel"
               inputMode="tel"
@@ -109,7 +110,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
               onBlur={(e) => (e.target.value = celularBr(limparCelular(e.target.value)))}
               erro={erros.cliente_celular}
             />
-            <Entrada rotulo="E-mail" opcional name="cliente_email" type="email" autoComplete="off" defaultValue={negociacao?.cliente_email ?? ""} erro={erros.cliente_email} />
+            <Entrada rotulo="E-mail" icone="email" opcional name="cliente_email" type="email" autoComplete="off" defaultValue={negociacao?.cliente_email ?? ""} erro={erros.cliente_email} />
           </div>
         </Bloco>
 
@@ -118,10 +119,11 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
           icone={tipo}
           acao={
             buscando ? (
-              <Botao estilo="discreto" onClick={() => setModo("mao")}>Digitar à mão</Botao>
+              <Botao estilo="discreto" icone="editar" onClick={() => setModo("mao")}>Digitar à mão</Botao>
             ) : (
               <Botao
                 estilo="discreto"
+                icone="busca"
                 onClick={() => {
                   setFipeFora(false);
                   setModo("fipe");
@@ -170,6 +172,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
               <div className="grid gap-5 sm:grid-cols-2">
                 <Busca
                   rotulo="Marca"
+                  icone="escudo"
                   dica="Digite para achar"
                   itens={listaMarcas.itens}
                   carregando={listaMarcas.carregando}
@@ -183,6 +186,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
                 />
                 <Selecao
                   rotulo="Ano"
+                  icone="calendario"
                   className="order-last sm:order-none"
                   value={anoFipe}
                   disabled={!modeloFipe}
@@ -197,6 +201,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
                 <div className="sm:col-span-2">
                   <Busca
                     rotulo="Modelo"
+                    icone={tipo}
                     dica={marcaFipe ? "Digite parte do nome, como onix 1.0" : "Escolha a marca antes"}
                     itens={listaModelos.itens}
                     carregando={listaModelos.carregando}
@@ -226,10 +231,10 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
               </div>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2">
-                <Entrada rotulo="Marca" name="marca" list="marcas" autoComplete="off" value={marca} onChange={(e) => setMarca(e.target.value)} ajuda="Como na tabela FIPE: GM - Chevrolet, VW - VolksWagen." erro={erros.marca} />
-                <datalist id="marcas">{marcas.map((m) => <option key={m} value={m} />)}</datalist>
+                <Sugestoes rotulo="Marca" icone="escudo" name="marca" opcoes={marcas} valor={marca} aoMudar={setMarca} dica="Escolha ou digite" ajuda="Como na tabela FIPE: GM - Chevrolet, VW - VolksWagen." erro={erros.marca} />
                 <Entrada
                   rotulo="Ano do modelo"
+                  icone="calendario"
                   opcional
                   name="ano_modelo"
                   inputMode="numeric"
@@ -239,13 +244,13 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
                   ajuda="Algumas marcas só têm cobertura a partir de certo ano."
                   erro={erros.ano_modelo}
                 />
-                <Entrada rotulo="Modelo" name="modelo" autoComplete="off" value={modelo} onChange={(e) => setModelo(e.target.value)} placeholder="ONIX HATCH 1.0 12V Flex 5p Mec." erro={erros.modelo} className="sm:col-span-2" />
-                <CampoDinheiro rotulo="Valor FIPE" name="valor_fipe_centavos" centavos={valor} aoMudar={setValor} erro={erros.valor_fipe_centavos} />
+                <Entrada rotulo="Modelo" icone={tipo} name="modelo" autoComplete="off" value={modelo} onChange={(e) => setModelo(e.target.value)} placeholder="ONIX HATCH 1.0 12V Flex 5p Mec." erro={erros.modelo} className="sm:col-span-2" />
+                <CampoDinheiro rotulo="Valor FIPE" icone="valor" name="valor_fipe_centavos" centavos={valor} aoMudar={setValor} erro={erros.valor_fipe_centavos} />
               </div>
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Selecao rotulo="Estado onde circula" name="uf" value={uf} onChange={(e) => setUf(e.target.value)} ajuda="É ele que define a tabela de preços." erro={erros.uf}>
+              <Selecao rotulo="Estado onde circula" icone="regionais" name="uf" value={uf} onChange={(e) => setUf(e.target.value)} ajuda="É ele que define a tabela de preços." erro={erros.uf}>
                 <option value="">Escolha o estado</option>
                 {Object.entries(ESTADOS)
                   .sort((a, b) => a[1].localeCompare(b[1]))
@@ -253,6 +258,7 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
               </Selecao>
               <Entrada
                 rotulo="Placa"
+                icone="placa"
                 opcional
                 name="placa"
                 autoComplete="off"
@@ -276,20 +282,19 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
           <p className="font-titulo text-xl leading-snug font-bold wrap-anywhere">{nome.trim() || "Nome do cliente"}</p>
           <p className="mt-1 text-grafite wrap-anywhere">{modelo ? `${marca} ${modelo}` : marca || "Escolha o veículo"}</p>
           <dl className="mt-4 divide-y divide-linha border-y border-linha">
-            {[
-              ["Ano", ano],
-              ["Valor FIPE", valor === null ? "" : reais(valor)],
-              ["Circula em", ESTADOS[uf]],
-            ].map(([rotulo, escrito]) => (
+            {([
+              { icone: "calendario", rotulo: "Ano", escrito: ano },
+              { icone: "valor", rotulo: "Valor FIPE", escrito: valor === null ? "" : reais(valor) },
+              { icone: "regionais", rotulo: "Circula em", escrito: ESTADOS[uf] },
+            ] as const).map(({ icone, rotulo, escrito }) => (
               <div key={rotulo} className="flex justify-between gap-4 py-2.5">
-                <dt className="text-grafite">{rotulo}</dt>
+                <dt className="text-grafite"><ComIcone nome={icone}>{rotulo}</ComIcone></dt>
                 <dd className={`dinheiro text-right ${escrito ? "font-semibold" : "text-grafite"}`}>{escrito || "A preencher"}</dd>
               </div>
             ))}
           </dl>
-          {retorno.erro && <Aviso tom="perigo" className="mt-5">{retorno.erro}</Aviso>}
           <div className="mt-6 grid gap-3">
-            <Botao type="submit" estilo="destaque" ocupado={enviando}>Salvar e ver os preços</Botao>
+            <Botao type="submit" estilo="destaque" icone="seguir" ocupado={enviando}>Salvar e ver os preços</Botao>
             <Botao type="submit" name="depois" value="1" estilo="secundario" disabled={enviando}>
               {negociacao ? "Só salvar" : "Salvar e cotar depois"}
             </Botao>

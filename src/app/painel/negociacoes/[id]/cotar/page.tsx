@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pagina } from "@/components/painel/pagina";
 import { Aviso } from "@/components/ui/aviso";
+import { ComIcone, Icone } from "@/components/ui/icone";
 import { montarEntrada, resumoDosPrecos } from "@/application/cotacao";
 import { cotar } from "@/domain/motor/cotar";
 import { TIPOS_DE_VEICULO, type Ajustes } from "@/domain/negociacao";
@@ -38,15 +39,25 @@ export default async function Cotar({ params }: PageProps<"/painel/negociacoes/[
   return (
     <Pagina
       titulo={negociacao.cliente_nome}
+      icone="cliente"
       descricao={
-        <>
-          {TIPOS_DE_VEICULO[negociacao.tipo]} {negociacao.marca} {negociacao.modelo}
-          {negociacao.ano_modelo && `, ${negociacao.ano_modelo}`}. Roda em {ESTADOS[negociacao.uf]}. FIPE{" "}
-          <strong className="dinheiro font-semibold text-noite">{reais(negociacao.valor_fipe_centavos)}</strong>.{" "}
-          <Link href={`/painel/negociacoes/${negociacao.id}/editar`} className="font-semibold whitespace-nowrap text-indigo-forte underline underline-offset-4">
-            Corrigir os dados
+        <span className="flex flex-wrap gap-x-5 gap-y-1">
+          <ComIcone nome={negociacao.tipo}>
+            <span className="sr-only">{TIPOS_DE_VEICULO[negociacao.tipo]} </span>
+            {negociacao.marca} {negociacao.modelo}
+            {negociacao.ano_modelo && `, ${negociacao.ano_modelo}`}
+          </ComIcone>
+          <ComIcone nome="regionais">Roda em {ESTADOS[negociacao.uf]}</ComIcone>
+          <ComIcone nome="valor">
+            FIPE <strong className="dinheiro font-semibold text-noite">{reais(negociacao.valor_fipe_centavos)}</strong>
+          </ComIcone>
+          <Link
+            href={`/painel/negociacoes/${negociacao.id}/editar`}
+            className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-indigo-forte underline-offset-4 hover:underline"
+          >
+            <Icone nome="editar" className="size-4" /> Corrigir os dados
           </Link>
-        </>
+        </span>
       }
     >
       {negociacao.ano_modelo === null && negociacao.tipo !== "caminhao" && (

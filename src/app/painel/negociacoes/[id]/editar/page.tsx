@@ -12,7 +12,7 @@ export default async function EditarNegociacao({ params }: PageProps<"/painel/ne
   const [negociacao, marcas] = await Promise.all([lerNegociacao((await params).id), lerNomesDeMarcas()]);
   if (!negociacao) notFound();
   return (
-    <Pagina titulo={negociacao.cliente_nome} descricao="As cotações já geradas não mudam. Para usar os dados novos, faça outra cotação.">
+    <Pagina icone="editar" titulo={negociacao.cliente_nome} descricao="As cotações já geradas não mudam. Para usar os dados novos, faça outra cotação.">
       <FormularioDaNegociacao negociacao={negociacao} marcas={marcas} />
     </Pagina>
   );

@@ -6,6 +6,7 @@ import { SeloDaCotacao } from "@/components/painel/selo-da-cotacao";
 import { Vazio } from "@/components/ui/aviso";
 import { Botao, BotaoLink } from "@/components/ui/botao";
 import { CampoDeBusca } from "@/components/ui/campo";
+import { ComIcone, Icone } from "@/components/ui/icone";
 import { linkDaProposta } from "@/infrastructure/site";
 import { buscarCotacoes, COTACOES_POR_PAGINA } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
@@ -34,10 +35,10 @@ export default async function Cotacoes({ searchParams }: PageProps<"/painel/cota
   };
 
   return (
-    <Pagina titulo="Cotações" descricao={enviadas ? "As propostas enviadas neste mês." : "Tudo o que já foi cotado, com a proposta de cada uma."}>
+    <Pagina icone="cotacoes" titulo="Cotações" descricao={enviadas ? "As propostas enviadas neste mês." : "Tudo o que já foi cotado, com a proposta de cada uma."}>
       <Form action="/painel/cotacoes" className="mb-8 flex flex-wrap items-center gap-3">
         <CampoDeBusca key={busca} rotulo="Número, cliente ou placa" name="q" defaultValue={busca} className="w-full sm:w-96" />
-        <Botao type="submit">Buscar</Botao>
+        <Botao type="submit" icone="busca">Buscar</Botao>
         {(busca || enviadas) && <BotaoLink estilo="discreto" href="/painel/cotacoes">Ver todas</BotaoLink>}
       </Form>
 
@@ -50,14 +51,15 @@ export default async function Cotacoes({ searchParams }: PageProps<"/painel/cota
         <>
           <ul className="divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
             {itens.map((c) => (
-              <li key={c.id} className="grid items-center gap-x-6 gap-y-2 px-5 py-4 hover:bg-nevoa md:grid-cols-[5rem_minmax(0,1.5fr)_minmax(0,1fr)_auto_7.5rem]">
+              <li key={c.id} className="grid items-center gap-x-6 gap-y-2 px-5 py-4 hover:bg-nevoa md:grid-cols-[5rem_minmax(0,1.5fr)_minmax(0,1fr)_auto_8.5rem]">
                 <p className="dinheiro font-semibold">{numeroDaCotacao(c.numero)}</p>
                 <div className="min-w-0">
                   <Link href={`/painel/negociacoes/${c.negociacao.id}`} className="font-semibold hover:text-indigo-forte">
                     {c.negociacao.cliente_nome}
                   </Link>
-                  <p className="truncate text-sm text-grafite">
-                    {c.retrato.veiculo.marca} {c.retrato.veiculo.modelo}
+                  <p className="flex items-center gap-1.5 text-sm text-grafite">
+                    <Icone nome={c.retrato.veiculo.tipo ?? "carro"} className="size-4 text-indigo" />
+                    <span className="truncate">{c.retrato.veiculo.marca} {c.retrato.veiculo.modelo}</span>
                   </p>
                 </div>
                 <div className="text-sm text-grafite">
@@ -66,8 +68,10 @@ export default async function Cotacoes({ searchParams }: PageProps<"/painel/cota
                   ) : (
                     <span className="block text-noite">{c.status === "ok" ? "Sem plano escolhido" : "Sem planos"}</span>
                   )}
-                  {dataBr(c.data)}
-                  {perfil.papel === "admin" && c.negociacao.vendedor && `, ${c.negociacao.vendedor.nome}`}
+                  <span className="flex flex-wrap gap-x-4">
+                    <ComIcone nome="calendario">{dataBr(c.data)}</ComIcone>
+                    {perfil.papel === "admin" && c.negociacao.vendedor && <ComIcone nome="cliente">{c.negociacao.vendedor.nome}</ComIcone>}
+                  </span>
                 </div>
                 <div><SeloDaCotacao status={c.status} validaAte={c.valida_ate} hoje={hoje} /></div>
                 {c.status === "ok" ? (
@@ -76,9 +80,9 @@ export default async function Cotacoes({ searchParams }: PageProps<"/painel/cota
                     target="_blank"
                     rel="noreferrer"
                     aria-label={`Ver a proposta ${numeroDaCotacao(c.numero)}`}
-                    className="inline-flex min-h-11 items-center font-semibold text-indigo-forte underline-offset-4 hover:underline md:justify-end"
+                    className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-indigo-forte underline-offset-4 hover:underline md:justify-end"
                   >
-                    Ver proposta
+                    <Icone nome="ver" /> Ver proposta
                   </a>
                 ) : (
                   <span className="hidden md:block" />

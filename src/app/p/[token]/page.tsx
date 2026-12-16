@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
+import { ComIcone, Icone, type NomeDoIcone } from "@/components/ui/icone";
 import type { PlanoCotado } from "@/domain/tipos";
 import { lerCotacaoPeloToken } from "@/infrastructure/supabase/repositorios";
 import { celularBr, dataBr, ESTADOS, hojeEmSaoPaulo, linkDoWhatsapp, numeroDaCotacao, reais } from "@/lib/formato";
@@ -62,18 +63,18 @@ export default async function Proposta({ params }: PageProps<"/p/[token]">) {
           )}
 
           <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-[1.4fr_1fr] print:grid-cols-[1.4fr_1fr]">
-            <Dado nome="Preparada para"><span className="font-titulo text-2xl font-bold">{cliente.nome}</span></Dado>
+            <Dado icone="cliente" nome="Preparada para"><span className="font-titulo text-2xl font-bold">{cliente.nome}</span></Dado>
             <div className="grid grid-cols-2 gap-x-6">
-              <Dado nome="Emitida em">{dataBr(entrada.data)}</Dado>
-              <Dado nome="Vale até"><strong>{validade}</strong></Dado>
+              <Dado icone="calendario" nome="Emitida em">{dataBr(entrada.data)}</Dado>
+              <Dado icone="relogio" nome="Vale até"><strong>{validade}</strong></Dado>
             </div>
-            <Dado nome="Veículo">
+            <Dado icone={veiculo.tipo ?? "carro"} nome="Veículo">
               {veiculo.marca} {veiculo.modelo}
               {veiculo.ano_modelo && <span className="dinheiro">, {veiculo.ano_modelo}</span>}
             </Dado>
             <div className="grid grid-cols-2 gap-x-6">
-              <Dado nome="Valor FIPE">{reais(veiculo.valor_fipe_centavos)}</Dado>
-              <Dado nome="Circula em">{ESTADOS[veiculo.uf] ?? veiculo.uf}</Dado>
+              <Dado icone="valor" nome="Valor FIPE">{reais(veiculo.valor_fipe_centavos)}</Dado>
+              <Dado icone="regionais" nome="Circula em">{ESTADOS[veiculo.uf] ?? veiculo.uf}</Dado>
             </div>
           </dl>
 
@@ -129,11 +130,11 @@ export default async function Proposta({ params }: PageProps<"/p/[token]">) {
               <div>
                 <p className="text-grafite">Proposta feita por</p>
                 <p className="font-titulo text-2xl font-bold">{vendedor.nome}</p>
-                <p className="dinheiro">WhatsApp {celularBr(vendedor.whatsapp)}</p>
+                <p className="dinheiro"><ComIcone nome="telefone">WhatsApp {celularBr(vendedor.whatsapp)}</ComIcone></p>
               </div>
               <div className="flex flex-wrap gap-3 print:hidden">
-                <a href={conversa} className="hidden min-h-11 items-center rounded-full bg-sol px-6 font-semibold text-noite hover:bg-sol-claro md:inline-flex">
-                  {vencida ? "Pedir uma proposta nova" : `Falar com ${primeiroNome}`}
+                <a href={conversa} className="hidden min-h-11 items-center gap-2 rounded-full bg-sol px-6 font-semibold text-noite hover:bg-sol-claro md:inline-flex">
+                  <Icone nome="conversa" /> {vencida ? "Pedir uma proposta nova" : `Falar com ${primeiroNome}`}
                 </a>
                 <BotaoDeImprimir />
               </div>
@@ -147,17 +148,17 @@ export default async function Proposta({ params }: PageProps<"/p/[token]">) {
       </main>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-linha bg-papel p-3 md:hidden print:hidden">
-        <a href={conversa} className="flex min-h-12 items-center justify-center rounded-full bg-sol font-semibold text-noite">
-          {vencida ? "Pedir uma proposta nova" : `Falar com ${primeiroNome} no WhatsApp`}
+        <a href={conversa} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-sol font-semibold text-noite">
+          <Icone nome="conversa" /> {vencida ? "Pedir uma proposta nova" : `Falar com ${primeiroNome} no WhatsApp`}
         </a>
       </div>
     </div>
   );
 }
 
-const Dado = ({ nome, children }: { nome: string; children: React.ReactNode }) => (
+const Dado = ({ icone, nome, children }: { icone: NomeDoIcone; nome: string; children: React.ReactNode }) => (
   <div>
-    <dt className="text-sm text-grafite">{nome}</dt>
+    <dt className="text-sm text-grafite"><ComIcone nome={icone}>{nome}</ComIcone></dt>
     <dd className="dinheiro mt-0.5">{children}</dd>
   </div>
 );

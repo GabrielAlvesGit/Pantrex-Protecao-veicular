@@ -37,6 +37,7 @@ export default async function Funil() {
     <Pagina
       cheia
       titulo="Funil"
+      icone="funil"
       descricao={
         vendas.length === ENCERRADAS || perdidas.length === ENCERRADAS
           ? `Vendas e perdidas mostram as ${ENCERRADAS} mais recentes.`
@@ -56,6 +57,7 @@ export default async function Funil() {
             return {
               id: n.id,
               etapa: n.etapa,
+              tipo: n.tipo,
               cliente: n.cliente_nome,
               placa: n.placa ?? "",
               veiculo: `${n.marca} ${n.modelo}`,
