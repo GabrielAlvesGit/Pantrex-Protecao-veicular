@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Aviso } from "@/components/ui/aviso";
 import { Botao } from "@/components/ui/botao";
 import { Busca, type ItemDaBusca } from "@/components/ui/busca";
-import { CampoDinheiro, Entrada, Opcoes, Selecao } from "@/components/ui/campo";
+import { CampoDinheiro, Entrada, Selecao } from "@/components/ui/campo";
 import { useFormulario } from "@/components/ui/formulario";
+import { Icone, type NomeDoIcone } from "@/components/ui/icone";
 import { TIPOS_DE_VEICULO, type Negociacao } from "@/domain/negociacao";
 import type { TipoDeVeiculo } from "@/domain/tipos";
 import { celularBr, ESTADOS, limparCelular, limparPlaca, reais, valorParaCampo } from "@/lib/formato";
@@ -28,6 +29,8 @@ const nomeDoAno = (nome: string) => nome.replace(/^32000/, "Zero km");
 export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Negociacao; marcas: string[] }) {
   const { retorno, erros, enviando, form } = useFormulario(salvar);
 
+  const [nome, setNome] = useState(negociacao?.cliente_nome ?? "");
+  const [uf, setUf] = useState(negociacao?.uf ?? "");
   const [tipo, setTipo] = useState<TipoDeVeiculo>(negociacao?.tipo ?? "carro");
   const [modo, setModo] = useState<"fipe" | "mao">(negociacao ? "mao" : "fipe");
   const [marca, setMarca] = useState(negociacao?.marca ?? "");
@@ -88,43 +91,33 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
   };
 
   return (
-    <form {...form} className="max-w-3xl space-y-12">
+    <form {...form} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <input type="hidden" name="id" value={negociacao?.id ?? ""} />
 
-      <section aria-labelledby="titulo-cliente">
-        <h2 id="titulo-cliente" className="mb-5 text-2xl font-bold">Cliente</h2>
-        <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-          <Entrada rotulo="Nome" name="cliente_nome" defaultValue={negociacao?.cliente_nome} autoComplete="off" erro={erros.cliente_nome} className="sm:col-span-2" />
-          <Entrada
-            rotulo="Celular com DDD"
-            name="cliente_celular"
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-            placeholder="(11) 91234-5678"
-            defaultValue={negociacao ? celularBr(negociacao.cliente_celular) : ""}
-            onBlur={(e) => (e.target.value = celularBr(limparCelular(e.target.value)))}
-            erro={erros.cliente_celular}
-          />
-          <Entrada rotulo="E-mail" opcional name="cliente_email" type="email" autoComplete="off" defaultValue={negociacao?.cliente_email ?? ""} erro={erros.cliente_email} />
-        </div>
-      </section>
-
-      <section aria-labelledby="titulo-veiculo">
-        <h2 id="titulo-veiculo" className="mb-5 text-2xl font-bold">Veículo</h2>
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
-            <Opcoes
-              rotulo="Tipo"
-              nome="tipo"
-              valor={tipo}
-              opcoes={TIPOS}
-              aoMudar={(novo) => {
-                setTipo(novo);
-                if (buscando) limparDaquiParaFrente("marca");
-              }}
+      <div className="min-w-0 space-y-6">
+        <Bloco titulo="Cliente" icone="cliente">
+          <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+            <Entrada rotulo="Nome" name="cliente_nome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="off" erro={erros.cliente_nome} className="sm:col-span-2" />
+            <Entrada
+              rotulo="Celular com DDD"
+              name="cliente_celular"
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              placeholder="(11) 91234-5678"
+              defaultValue={negociacao ? celularBr(negociacao.cliente_celular) : ""}
+              onBlur={(e) => (e.target.value = celularBr(limparCelular(e.target.value)))}
+              erro={erros.cliente_celular}
             />
-            {buscando ? (
+            <Entrada rotulo="E-mail" opcional name="cliente_email" type="email" autoComplete="off" defaultValue={negociacao?.cliente_email ?? ""} erro={erros.cliente_email} />
+          </div>
+        </Bloco>
+
+        <Bloco
+          titulo="Veículo"
+          icone={tipo}
+          acao={
+            buscando ? (
               <Botao estilo="discreto" onClick={() => setModo("mao")}>Digitar à mão</Botao>
             ) : (
               <Botao
@@ -137,123 +130,187 @@ export function FormularioDaNegociacao({ negociacao, marcas }: { negociacao?: Ne
               >
                 Buscar na tabela FIPE
               </Botao>
-            )}
-          </div>
-
-          {fipeFora && (
-            <Aviso tom="atencao" titulo="A tabela FIPE não respondeu">
-              Digite o que falta à mão. O que você já escolheu continua aqui.
-            </Aviso>
-          )}
-
-          {buscando ? (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Busca
-                rotulo="Marca"
-                dica="Digite para achar"
-                itens={listaMarcas.itens}
-                carregando={listaMarcas.carregando}
-                escolhido={marcaFipe}
-                aoEscolher={(m) => {
-                  limparDaquiParaFrente("marca");
-                  setMarcaFipe(m);
-                  setMarca(m.name);
-                }}
-                erro={marca ? undefined : erros.marca}
-              />
-              <Selecao
-                rotulo="Ano"
-                className="order-last sm:order-none"
-                value={anoFipe}
-                disabled={!modeloFipe}
-                onChange={(e) => escolherAno(e.target.value)}
-                erro={valor === null && modeloFipe && (erros.valor_fipe_centavos || erros.marca) ? "Escolha o ano para trazer o valor." : undefined}
-              >
-                <option value="">{listaAnos.carregando ? "Buscando…" : modeloFipe ? "Escolha o ano" : "Escolha o modelo antes"}</option>
-                {listaAnos.itens.map((a) => (
-                  <option key={a.code} value={a.code}>{nomeDoAno(a.name)}</option>
+            )
+          }
+        >
+          <div className="space-y-6">
+            <fieldset>
+              <legend className="sr-only">Tipo</legend>
+              <div className="grid grid-cols-3 gap-3">
+                {TIPOS.map((t) => (
+                  <label
+                    key={t.valor}
+                    className="suave flex cursor-pointer flex-col items-center gap-1 rounded-cartao border-2 border-linha px-2 py-4 font-semibold text-grafite hover:border-ceu has-checked:border-indigo-forte has-checked:bg-ceu-claro has-checked:text-indigo-fundo has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-sol"
+                  >
+                    <input
+                      type="radio"
+                      name="tipo"
+                      value={t.valor}
+                      checked={t.valor === tipo}
+                      onChange={() => {
+                        setTipo(t.valor);
+                        if (buscando) limparDaquiParaFrente("marca");
+                      }}
+                      className="sr-only"
+                    />
+                    <Icone nome={t.valor} className="size-10" />
+                    {t.nome}
+                  </label>
                 ))}
-              </Selecao>
-              <div className="sm:col-span-2">
-                <Busca
-                  rotulo="Modelo"
-                  dica={marcaFipe ? "Digite parte do nome, como onix 1.0" : "Escolha a marca antes"}
-                  itens={listaModelos.itens}
-                  carregando={listaModelos.carregando}
-                  disabled={!marcaFipe}
-                  escolhido={modeloFipe}
-                  aoEscolher={(m) => {
-                    limparDaquiParaFrente("modelo");
-                    setModeloFipe(m);
-                    setModelo(m.name);
-                  }}
-                  erro={modelo || !marcaFipe ? undefined : erros.modelo}
-                />
               </div>
-              <div aria-live="polite" className="order-last sm:col-span-2">
-                {anoFipe && valor === null && <p className="text-grafite">Buscando o valor…</p>}
-                {valor !== null && (
-                  <p className="rounded-cartao bg-areia px-5 py-4">
-                    Valor FIPE <strong className="dinheiro ml-1 text-xl">{reais(valor)}</strong>
-                    {referencia && <span className="block text-sm text-grafite">Referência: {referencia}</span>}
-                  </p>
-                )}
-              </div>
-              <input type="hidden" name="marca" value={marca} />
-              <input type="hidden" name="modelo" value={modelo} />
-              <input type="hidden" name="ano_modelo" value={ano} />
-              <input type="hidden" name="valor_fipe_centavos" value={valor === null ? "" : valorParaCampo(valor)} />
-            </div>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Entrada rotulo="Marca" name="marca" list="marcas" autoComplete="off" value={marca} onChange={(e) => setMarca(e.target.value)} ajuda="Como na tabela FIPE: GM - Chevrolet, VW - VolksWagen." erro={erros.marca} />
-              <datalist id="marcas">{marcas.map((m) => <option key={m} value={m} />)}</datalist>
-              <Entrada
-                rotulo="Ano do modelo"
-                opcional
-                name="ano_modelo"
-                inputMode="numeric"
-                maxLength={4}
-                value={ano}
-                onChange={(e) => setAno(e.target.value.replace(/\D/g, ""))}
-                ajuda="Algumas marcas só têm cobertura a partir de certo ano."
-                erro={erros.ano_modelo}
-              />
-              <Entrada rotulo="Modelo" name="modelo" autoComplete="off" value={modelo} onChange={(e) => setModelo(e.target.value)} placeholder="ONIX HATCH 1.0 12V Flex 5p Mec." erro={erros.modelo} className="sm:col-span-2" />
-              <CampoDinheiro rotulo="Valor FIPE" name="valor_fipe_centavos" centavos={valor} aoMudar={setValor} erro={erros.valor_fipe_centavos} />
-            </div>
-          )}
+            </fieldset>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Selecao rotulo="Estado onde circula" name="uf" defaultValue={negociacao?.uf ?? ""} ajuda="É ele que define a tabela de preços." erro={erros.uf}>
-              <option value="">Escolha o estado</option>
-              {Object.entries(ESTADOS)
-                .sort((a, b) => a[1].localeCompare(b[1]))
-                .map(([sigla, nome]) => <option key={sigla} value={sigla}>{nome}</option>)}
-            </Selecao>
-            <Entrada
-              rotulo="Placa"
-              opcional
-              name="placa"
-              autoComplete="off"
-              autoCapitalize="characters"
-              maxLength={8}
-              placeholder="ABC1D23"
-              defaultValue={negociacao?.placa ?? ""}
-              onBlur={(e) => (e.target.value = limparPlaca(e.target.value))}
-              erro={erros.placa}
-            />
+            {fipeFora && (
+              <Aviso tom="atencao" titulo="A tabela FIPE não respondeu">
+                Digite o que falta à mão. O que você já escolheu continua aqui.
+              </Aviso>
+            )}
+
+            {buscando ? (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Busca
+                  rotulo="Marca"
+                  dica="Digite para achar"
+                  itens={listaMarcas.itens}
+                  carregando={listaMarcas.carregando}
+                  escolhido={marcaFipe}
+                  aoEscolher={(m) => {
+                    limparDaquiParaFrente("marca");
+                    setMarcaFipe(m);
+                    setMarca(m.name);
+                  }}
+                  erro={marca ? undefined : erros.marca}
+                />
+                <Selecao
+                  rotulo="Ano"
+                  className="order-last sm:order-none"
+                  value={anoFipe}
+                  disabled={!modeloFipe}
+                  onChange={(e) => escolherAno(e.target.value)}
+                  erro={valor === null && modeloFipe && (erros.valor_fipe_centavos || erros.marca) ? "Escolha o ano para trazer o valor." : undefined}
+                >
+                  <option value="">{listaAnos.carregando ? "Buscando…" : modeloFipe ? "Escolha o ano" : "Escolha o modelo antes"}</option>
+                  {listaAnos.itens.map((a) => (
+                    <option key={a.code} value={a.code}>{nomeDoAno(a.name)}</option>
+                  ))}
+                </Selecao>
+                <div className="sm:col-span-2">
+                  <Busca
+                    rotulo="Modelo"
+                    dica={marcaFipe ? "Digite parte do nome, como onix 1.0" : "Escolha a marca antes"}
+                    itens={listaModelos.itens}
+                    carregando={listaModelos.carregando}
+                    disabled={!marcaFipe}
+                    escolhido={modeloFipe}
+                    aoEscolher={(m) => {
+                      limparDaquiParaFrente("modelo");
+                      setModeloFipe(m);
+                      setModelo(m.name);
+                    }}
+                    erro={modelo || !marcaFipe ? undefined : erros.modelo}
+                  />
+                </div>
+                <div aria-live="polite" className="order-last sm:col-span-2">
+                  {anoFipe && valor === null && <p className="text-grafite">Buscando o valor…</p>}
+                  {valor !== null && (
+                    <p className="rounded-cartao bg-ceu-claro px-5 py-4">
+                      Valor FIPE <strong className="dinheiro ml-1 text-xl">{reais(valor)}</strong>
+                      {referencia && <span className="block text-sm text-grafite">Referência: {referencia}</span>}
+                    </p>
+                  )}
+                </div>
+                <input type="hidden" name="marca" value={marca} />
+                <input type="hidden" name="modelo" value={modelo} />
+                <input type="hidden" name="ano_modelo" value={ano} />
+                <input type="hidden" name="valor_fipe_centavos" value={valor === null ? "" : valorParaCampo(valor)} />
+              </div>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Entrada rotulo="Marca" name="marca" list="marcas" autoComplete="off" value={marca} onChange={(e) => setMarca(e.target.value)} ajuda="Como na tabela FIPE: GM - Chevrolet, VW - VolksWagen." erro={erros.marca} />
+                <datalist id="marcas">{marcas.map((m) => <option key={m} value={m} />)}</datalist>
+                <Entrada
+                  rotulo="Ano do modelo"
+                  opcional
+                  name="ano_modelo"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={ano}
+                  onChange={(e) => setAno(e.target.value.replace(/\D/g, ""))}
+                  ajuda="Algumas marcas só têm cobertura a partir de certo ano."
+                  erro={erros.ano_modelo}
+                />
+                <Entrada rotulo="Modelo" name="modelo" autoComplete="off" value={modelo} onChange={(e) => setModelo(e.target.value)} placeholder="ONIX HATCH 1.0 12V Flex 5p Mec." erro={erros.modelo} className="sm:col-span-2" />
+                <CampoDinheiro rotulo="Valor FIPE" name="valor_fipe_centavos" centavos={valor} aoMudar={setValor} erro={erros.valor_fipe_centavos} />
+              </div>
+            )}
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Selecao rotulo="Estado onde circula" name="uf" value={uf} onChange={(e) => setUf(e.target.value)} ajuda="É ele que define a tabela de preços." erro={erros.uf}>
+                <option value="">Escolha o estado</option>
+                {Object.entries(ESTADOS)
+                  .sort((a, b) => a[1].localeCompare(b[1]))
+                  .map(([sigla, nome]) => <option key={sigla} value={sigla}>{nome}</option>)}
+              </Selecao>
+              <Entrada
+                rotulo="Placa"
+                opcional
+                name="placa"
+                autoComplete="off"
+                autoCapitalize="characters"
+                maxLength={8}
+                placeholder="ABC1D23"
+                defaultValue={negociacao?.placa ?? ""}
+                onBlur={(e) => (e.target.value = limparPlaca(e.target.value))}
+                erro={erros.placa}
+              />
+            </div>
+          </div>
+        </Bloco>
+      </div>
+
+      <aside aria-label="Resumo" className="overflow-clip rounded-cartao border border-linha bg-papel xl:sticky xl:top-8">
+        <div className="amanhecer-faixa grid h-36 place-items-center text-white">
+          <Icone nome={tipo} className="size-24 [&_path]:stroke-[1.1]" />
+        </div>
+        <div className="p-6">
+          <p className="font-titulo text-xl leading-snug font-bold wrap-anywhere">{nome.trim() || "Nome do cliente"}</p>
+          <p className="mt-1 text-grafite wrap-anywhere">{modelo ? `${marca} ${modelo}` : marca || "Escolha o veículo"}</p>
+          <dl className="mt-4 divide-y divide-linha border-y border-linha">
+            {[
+              ["Ano", ano],
+              ["Valor FIPE", valor === null ? "" : reais(valor)],
+              ["Circula em", ESTADOS[uf]],
+            ].map(([rotulo, escrito]) => (
+              <div key={rotulo} className="flex justify-between gap-4 py-2.5">
+                <dt className="text-grafite">{rotulo}</dt>
+                <dd className={`dinheiro text-right ${escrito ? "font-semibold" : "text-grafite"}`}>{escrito || "A preencher"}</dd>
+              </div>
+            ))}
+          </dl>
+          {retorno.erro && <Aviso tom="perigo" className="mt-5">{retorno.erro}</Aviso>}
+          <div className="mt-6 grid gap-3">
+            <Botao type="submit" estilo="destaque" ocupado={enviando}>Salvar e ver os preços</Botao>
+            <Botao type="submit" name="depois" value="1" estilo="secundario" disabled={enviando}>
+              {negociacao ? "Só salvar" : "Salvar e cotar depois"}
+            </Botao>
           </div>
         </div>
-      </section>
-
-      {retorno.erro && <Aviso tom="perigo">{retorno.erro}</Aviso>}
-      <div className="flex flex-wrap gap-3 border-t border-linha pt-6">
-        <Botao type="submit" ocupado={enviando}>Salvar e ver os preços</Botao>
-        <Botao type="submit" name="depois" value="1" estilo="secundario" disabled={enviando}>
-          {negociacao ? "Só salvar" : "Salvar e cotar depois"}
-        </Botao>
-      </div>
+      </aside>
     </form>
+  );
+}
+
+function Bloco({ titulo, icone, acao, children }: { titulo: string; icone: NomeDoIcone; acao?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-label={titulo} className="rounded-cartao border border-linha bg-papel p-5 md:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="flex items-center gap-3 text-2xl font-bold">
+          <span className="grid size-10 place-items-center rounded-full bg-ceu-claro text-indigo-forte"><Icone nome={icone} /></span>
+          {titulo}
+        </h2>
+        {acao}
+      </div>
+      {children}
+    </section>
   );
 }
