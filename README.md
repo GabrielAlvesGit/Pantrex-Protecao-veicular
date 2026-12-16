@@ -93,7 +93,7 @@ O limite de pedidos é folgado porque uma equipe de vendas inteira costuma sair 
 
 ## Vídeos
 
-Cada vídeo tem cerca de 2 minutos, com voz e legenda. Clique na imagem para assistir.
+Cada vídeo tem cerca de 2 minutos, com voz e legenda. Aperte o play para assistir aqui mesmo.
 
 ### Vídeo para o vendedor
 

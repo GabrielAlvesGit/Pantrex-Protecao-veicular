@@ -13,22 +13,21 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 
 | # | O que falta | Peso | Quem resolve |
 | --- | --- | --- | --- |
-| F1 | Deixar o repositório público. Hoje ele responde 404 para quem não entrou no GitHub | **Reprova** | Gabriel |
 | F3 | Enviar a entrega na página do teste: link, repositório, manual, acessos e observações | **Reprova** | Gabriel |
 | F8 | Decidir se cria outro administrador de teste. Cada conta aceita um login por vez, então duas pessoas no mesmo acesso se derrubam | Médio | Gabriel |
 | F9 | Abrir a proposta em um celular de verdade e mandar uma pelo WhatsApp. Em tela simulada está tudo certo | Baixo | Gabriel |
 | F10 | Decidir se apaga as negociações "Cliente Teste" e "vweve", que aparecem no Início de quem avalia | Baixo | Gabriel |
 | F12 | Na página Sobre nós, o menu em vidro perde leitura enquanto passa por cima da faixa escura | Baixo | Gabriel decide, Claude ajusta |
 
-Resolvidos em 16/12: F2 (imagens do manual e PDF) e F11 (README seguido do zero).
+Resolvidos em 16/12: F1 (repositório público), F2 (imagens do manual e PDF) e F11 (README seguido do zero).
 
 ## 1. O que reprova
 
 | Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
 | ✅ | App publicado | [pantrex.vercel.app](https://pantrex.vercel.app) responde, com o banco conectado | ✅ |
-| ⬜ | Repositório entregue e público | Está no GitHub, mas fechado (F1) | ❌ |
-| ✅ | Manual pronto | [PDF](manual-como-cotar.pdf) de 5 páginas e [texto](manual-como-cotar.md), com 8 imagens das telas atuais. O link só abre para quem avalia depois do F1 | ✅ |
+| ✅ | Repositório público | [GitHub](https://github.com/GabrielAlvesGit/Pantrex-Protecao-veicular) aberto em um navegador sem login: código, README e manual | ✅ |
+| ✅ | Manual pronto | [PDF](manual-como-cotar.pdf) de 5 páginas e [texto](manual-como-cotar.md), com 8 imagens das telas atuais. O link abre sem login no GitHub | ✅ |
 | ✅ | Abre em aba anônima | 7 páginas públicas abertas em um navegador limpo | ✅ |
 | ✅ | O acesso de teste entra | Administrador e vendedor entraram no site publicado | ✅ |
 | ✅ | Do cliente à proposta, sem travar | Caminho inteiro pela tela, do cadastro ao PDF. Voltar e trocar o veículo também funciona | ✅ |
@@ -38,7 +37,7 @@ Resolvidos em 16/12: F2 (imagens do manual e PDF) e F11 (README seguido do zero)
 | ✅ | Sem tela de mentira nem valor no código | Preços, planos e serviços vêm do banco. Busca no código não achou preço fixo | ✅ |
 | ✅ | Login de verdade | 15 de 15 rotas internas mandam para a entrada quem não entrou | ✅ |
 | ✅ | Nenhuma chave secreta no código | Nenhuma no código nem em todo o histórico do Git. Só o `.env.example` está no repositório | ✅ |
-| ✅ | Commits com o Claude | Todos têm o Claude como coautor, conferido no histórico inteiro em 16/12 | ✅ |
+| ✅ | Commits com o Claude | Os 61 commits que estavam no GitHub em 16/12 têm o Claude como coautor | ✅ |
 
 ## 2. Visual (0 a 2 pontos cada) e marca
 
@@ -176,7 +175,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | :---: | --- | --- | :---: |
 | ✅ | O app abre numa aba anônima | Seção 1 | ✅ |
 | ✅ | O login de teste entra | Seção 1 | ✅ |
-| ⬜ | Repositório público, com commits de IA | Os commits estão certos. Falta abrir o repositório (F1) | ❌ |
+| ✅ | Repositório público, com commits de IA | Seção 1 | ✅ |
 | ✅ | Nenhuma chave secreta no código | Seção 1 | ✅ |
 | ✅ | Sem login, ninguém mexe na Configuração | Seção 6 | ✅ |
 | ✅ | Tabelas carregadas | Seção 8 | ✅ |
@@ -185,7 +184,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Todo botão faz alguma coisa | Seção 1 | ✅ |
 | ✅ | A proposta abre sem login, no celular | Seção 5, em tela simulada | ✅ |
 | ✅ | README com como rodar o projeto | [README](../README.md) seguido do zero em 16/12: cópia limpa do repositório e um Supabase novo, na máquina. As 6 migrations, a carga e os usuários entraram, os 90 testes passaram e uma cotação foi do login à proposta. Só o `supabase link` com um projeto na nuvem não foi repetido | ✅ |
-| ⬜ | O manual no link enviado | O manual está pronto. Falta abrir o repositório (F1) e colar o link na página do teste (F3) | ⬜ |
+| ⬜ | O manual no link enviado | O link do PDF abre sem login. Falta colar na página do teste (F3) | ⬜ |
 | ⬜ | Um usuário de teste para cada perfil, no envio | Os usuários existem. Falta informar na página do teste (F3) | ⬜ |
 | ✅ | Observações: o que ficou de fora e as decisões | [Observações da entrega](observacoes.md) | ✅ |
 
@@ -200,7 +199,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Página inicial rápida | Lighthouse no site publicado em 16/12: 97 e 98 no celular padrão e 88 com 3G. Acessibilidade, práticas e SEO em 100 | ✅ |
 | ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ✅ |
 | ✅ | Cabeçalho em vidro da segunda seção em diante | No site publicado, nas páginas públicas. Falta o ajuste na página Sobre nós (F12) | ✅ |
-| ✅ | Dois vídeos com voz e legenda, um do vendedor e um do administrador | 1 min 55 s cada, em 1920x1080, gravados no site publicado. Abrem pelo fim do [README](../README.md) e pelo alto do PDF do manual | ✅ |
+| ✅ | Dois vídeos com voz e legenda, um do vendedor e um do administrador | 1 min 55 s cada, gravados no site publicado. Tocam dentro do [README](../README.md), sem login, e o alto do PDF do manual leva até eles | ✅ |
 | ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado. Sem internet, a tela avisa | ✅ |
 | ✅ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. As cores de texto passam no contraste mínimo de 4,5, menos o branco sobre o índigo mais claro da capa (4,4). Só com o teclado dá para entrar, preencher uma negociação e cotar até o botão Gerar | ✅ |
 

@@ -95,7 +95,8 @@ Prova: `npm test`, com os 10 casos do teste e mais 20 conferidos por uma calcula
   - Prova: banco publicado igual ao `data/dados.json`.
 - [x] **RQ06** Proposta imprime em A4
   - Prova: PDF em A4 gerado a partir da proposta.
-- [ ] **RQ07** README e manual de como cotar, com imagens
+- [x] **RQ07** README e manual de como cotar, com imagens
+  - Prova: README seguido do zero em uma cópia limpa, e manual com 8 imagens das telas atuais.
 
 ## Entrega
 
@@ -105,8 +106,8 @@ Prova: `npm test`, com os 10 casos do teste e mais 20 conferidos por uma calcula
 - [x] Os 10 casos batem ao centavo
 - [x] Um usuário de teste para cada perfil
 - [x] Nenhuma chave secreta no código nem no histórico
-- [ ] Repositório público
-- [ ] Manual de como cotar (pronto; falta refazer as imagens com o visual novo)
+- [x] Repositório público
+- [x] Manual de como cotar, com imagens das telas atuais: [PDF](manual-como-cotar.pdf) e [texto](manual-como-cotar.md)
 - [x] Observações: o que ficou de fora e as decisões
 
 ## Decisões de produto
