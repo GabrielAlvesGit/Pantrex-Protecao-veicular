@@ -2,6 +2,7 @@
 
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { lerReais, valorParaCampo } from "@/lib/formato";
+import { Icone } from "./icone";
 
 interface Moldura {
   rotulo: string;
@@ -48,6 +49,17 @@ export function Entrada({ rotulo, erro, ajuda, opcional, rotuloOculto, className
     <ComMoldura {...{ rotulo, erro, ajuda, opcional, rotuloOculto, className }} id={ligacao.id}>
       <input {...input} {...ligacao} className={CAIXA} />
     </ComMoldura>
+  );
+}
+
+/** Busca com a lupa dentro do campo. O rótulo aparece como dica e continua lido em voz alta. */
+export function CampoDeBusca({ rotulo, className = "", ...input }: { rotulo: string } & ComponentProps<"input">) {
+  return (
+    <label className={`relative block ${className}`}>
+      <span className="sr-only">{rotulo}</span>
+      <Icone nome="busca" className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-indigo-forte" />
+      <input type="search" placeholder={rotulo} {...input} className="min-h-11 w-full rounded-full border border-[#8f919b] bg-papel pr-4 pl-11 placeholder:text-grafite hover:border-indigo" />
+    </label>
   );
 }
 
@@ -134,11 +146,11 @@ export function Opcoes<T extends string>({
   return (
     <fieldset className={className}>
       <legend className="mb-1.5 font-medium">{rotulo}</legend>
-      <div className="inline-flex max-w-full flex-wrap gap-1 rounded-campo bg-areia p-1">
+      <div className="inline-flex max-w-full flex-wrap gap-1 rounded-campo bg-ceu-claro p-1">
         {opcoes.map((o) => (
           <label
             key={o.valor}
-            className="suave flex min-h-10 cursor-pointer items-center rounded-lg px-4 font-medium text-grafite hover:text-noite has-checked:bg-noite has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-sol"
+            className="suave flex min-h-10 cursor-pointer items-center rounded-lg px-4 font-medium text-grafite hover:text-noite has-checked:bg-indigo-forte has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-sol"
           >
             <input type="radio" name={nome} value={o.valor} checked={o.valor === valor} onChange={() => aoMudar(o.valor)} className="sr-only" />
             {o.nome}

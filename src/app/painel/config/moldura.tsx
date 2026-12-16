@@ -22,7 +22,7 @@ export function Moldura({ acao, voltar, exclusao, impedido, children }: {
 
   return (
     <form {...form} className="space-y-8">
-      {children(erros)}
+      <div className="space-y-8 rounded-cartao border border-linha bg-papel p-5 md:p-8">{children(erros)}</div>
       {(retorno.erro || gerais.length > 0) && <Aviso tom="perigo">{[retorno.erro, ...gerais].filter(Boolean).join(" ")}</Aviso>}
       <div className="flex flex-wrap items-center gap-3 border-t border-linha pt-6">
         <Botao type="submit" ocupado={enviando} disabled={impedido}>Salvar</Botao>
@@ -71,7 +71,7 @@ export function Marcar({ rotulo, name, opcoes, inicial, erro, ajuda, colunas = "
       {erro && <p role="alert" className="mt-1 text-sm font-medium text-perigo">{erro}</p>}
       <div className={`mt-2 grid gap-x-6 ${colunas}`}>
         {opcoes.map((o) => (
-          <label key={o.valor} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-campo px-2 hover:bg-areia">
+          <label key={o.valor} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-campo px-2 hover:bg-ceu-claro">
             <input type="checkbox" name={name} value={o.valor} defaultChecked={inicial.includes(o.valor)} className="size-5 shrink-0 accent-indigo-forte" />
             <span>
               {o.nome}

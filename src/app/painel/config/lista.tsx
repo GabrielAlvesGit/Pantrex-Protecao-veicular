@@ -33,10 +33,10 @@ export function Lista({ titulo, descricao, novo, caminho, itens, salvo }: {
       {itens.length === 0 ? (
         <Vazio titulo="Nada cadastrado ainda" />
       ) : (
-        <ul className="divide-y divide-linha border-y border-linha">
+        <ul className="divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
           {itens.map(({ id, nome, detalhe, lado, alerta }) => (
             <li key={id}>
-              <Link href={`${caminho}/${id}`} className="group grid items-center gap-x-8 gap-y-1 px-2 py-4 hover:bg-areia md:grid-cols-[minmax(0,1fr)_auto]">
+              <Link href={`${caminho}/${id}`} className="group grid items-center gap-x-8 gap-y-1 px-5 py-4 hover:bg-nevoa md:grid-cols-[minmax(0,1fr)_auto]">
                 <span className="min-w-0">
                   <span className="font-semibold group-hover:text-indigo-forte">{nome}</span>
                   {detalhe && <span className="block text-grafite">{detalhe}</span>}

@@ -50,11 +50,11 @@ export function Casos({ casos }: { casos: CasoConferido[] }) {
           <strong className="font-semibold">{certos} de {comparados.length}</strong> {comparados.length === 1 ? "caso bate" : "casos batem"} ao centavo.
         </Aviso>
       )}
-      <ul className="divide-y divide-linha border-y border-linha">
+      <ul className="divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
         {casos.map((c, i) => (
           <li key={`${c.id}-${i}`}>
             <details open={c.bate === false}>
-              <summary className="flex min-h-14 cursor-pointer items-center gap-x-4 px-2 py-3 hover:bg-areia">
+              <summary className="flex min-h-14 cursor-pointer items-center gap-x-4 px-5 py-3 hover:bg-nevoa">
                 <span className="dinheiro w-10 shrink-0 font-semibold">{c.id}</span>
                 <span className="min-w-0 flex-1">{c.titulo}</span>
                 {c.bate !== null && <span className={`shrink-0 font-semibold ${c.bate ? "text-sucesso" : "text-perigo"}`}>{c.bate ? "Bate" : "Não bate"}</span>}
@@ -74,7 +74,7 @@ export function Casos({ casos }: { casos: CasoConferido[] }) {
                     </table>
                   </div>
                 )}
-                <pre tabIndex={0} aria-label={`Resultado calculado do caso ${c.id}`} className="max-h-96 overflow-auto rounded-cartao bg-areia p-4 text-sm">{c.obtido}</pre>
+                <pre tabIndex={0} aria-label={`Resultado calculado do caso ${c.id}`} className="max-h-96 overflow-auto rounded-cartao bg-nevoa p-4 text-sm">{c.obtido}</pre>
               </div>
             </details>
           </li>

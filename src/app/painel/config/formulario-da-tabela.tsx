@@ -117,7 +117,7 @@ export function FormularioDaTabela({ tabela, nova, regionais, categorias, planos
             ) : (
               <div className="relative mt-5 overflow-x-auto rounded-cartao border border-linha" tabIndex={0} role="region" aria-label={`Faixas de ${aberta?.nome}`}>
                 <table className="w-full text-left">
-                  <thead className="bg-areia text-sm">
+                  <thead className="bg-ceu-claro text-sm">
                     <tr className="*:px-1.5 *:py-3 *:font-semibold *:whitespace-nowrap">
                       <th scope="col">FIPE de</th>
                       <th scope="col">FIPE até</th>

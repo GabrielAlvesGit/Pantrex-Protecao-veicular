@@ -4,7 +4,8 @@ import { listarPendencias, MOTIVOS } from "@/application/pendencias";
 import { Pagina } from "@/components/painel/pagina";
 import { Aviso, Vazio } from "@/components/ui/aviso";
 import { BotaoLink } from "@/components/ui/botao";
-import { ETAPAS_ABERTAS } from "@/domain/negociacao";
+import { Icone } from "@/components/ui/icone";
+import { ETAPAS, ETAPAS_ABERTAS } from "@/domain/negociacao";
 import { lerNumerosDoInicio, listarNegociacoes } from "@/infrastructure/supabase/repositorios";
 import { exigirSessao } from "@/infrastructure/supabase/sessao";
 import { dataBr, hojeEmSaoPaulo, inicioDoMes, reais } from "@/lib/formato";
@@ -30,81 +31,112 @@ export default async function Inicio({ searchParams }: PageProps<"/painel">) {
   const mes = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "America/Sao_Paulo" }).format(new Date());
 
   const resumo = [
-    { nome: "Negociações abertas", valor: numeros.abertas, href: "/painel/funil" },
-    { nome: `Propostas enviadas em ${mes}`, valor: numeros.enviadas, href: "/painel/cotacoes?enviadas=mes" },
-    { nome: `Vendas em ${mes}`, valor: numeros.vendas, href: "/painel/funil" },
-  ];
+    { nome: "Negociações abertas", valor: numeros.abertas, href: "/painel/funil", icone: "funil" },
+    { nome: `Propostas enviadas em ${mes}`, valor: numeros.enviadas, href: "/painel/cotacoes?enviadas=mes", icone: "enviadas" },
+    { nome: `Vendas em ${mes}`, valor: numeros.vendas, href: "/painel/funil", icone: "vendas" },
+  ] as const;
+
+  const etapas = ETAPAS_ABERTAS.map((etapa) => {
+    const daEtapa = abertas.filter((n) => n.etapa === etapa);
+    return { etapa, quantas: daEtapa.length, soma: daEtapa.reduce((t, n) => t + (n.cotacoes[0]?.mensalidade_centavos ?? 0), 0) };
+  });
+  const maior = Math.max(1, ...etapas.map((e) => e.quantas));
 
   return (
-    <Pagina
-      titulo={`${cumprimentar()}, ${perfil.nome.split(" ")[0]}`}
-      descricao={perfil.papel === "admin" ? "O resumo de toda a equipe." : "O resumo das suas negociações."}
-      acoes={<BotaoLink estilo="destaque" href="/painel/negociacoes/nova" className="lg:hidden">Nova negociação</BotaoLink>}
-    >
+    <Pagina>
       {aviso === "so-administrador" && (
         <Aviso tom="atencao" className="mb-8">Essa área é só do administrador. Se precisar mudar algo lá, fale com ele.</Aviso>
       )}
 
-      <ul className="grid divide-linha rounded-cartao bg-noite text-white max-sm:divide-y max-sm:divide-white/15 sm:grid-cols-3">
-        {resumo.map(({ nome, valor, href }) => (
+      <div className="amanhecer-faixa rounded-3xl px-6 pt-8 pb-20 text-white md:px-10 md:pt-10 md:pb-24">
+        <h1 className="text-3xl font-bold text-balance wrap-anywhere md:text-4xl">{cumprimentar()}, {perfil.nome.split(" ")[0]}</h1>
+        <p className="mt-2 max-w-xs sm:max-w-md">{perfil.papel === "admin" ? "O resumo de toda a equipe." : "O resumo das suas negociações."}</p>
+      </div>
+
+      {/* Os números sobem em cima da faixa */}
+      <ul className="relative -mt-12 grid gap-4 px-3 sm:grid-cols-3 md:px-6">
+        {resumo.map(({ nome, valor, href, icone }) => (
           <li key={nome}>
-            <Link href={href} className="group flex h-full items-center justify-between gap-4 px-6 py-5 sm:flex-col-reverse sm:items-start sm:justify-end sm:gap-1 sm:py-7">
-              <span className="text-ceu underline-offset-4 group-hover:underline">{nome}</span>
-              <strong className="dinheiro text-4xl font-bold sm:text-5xl">{valor}</strong>
+            <Link href={href} className="group flex h-full items-center gap-4 rounded-cartao border border-linha bg-papel px-5 py-5 shadow-[0_10px_28px_rgb(61_73_173/0.1)] hover:border-indigo">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ceu-claro text-indigo-forte"><Icone nome={icone} className="size-6" /></span>
+              <span>
+                <strong className="dinheiro block text-3xl leading-none font-bold">{valor}</strong>
+                <span className="mt-1.5 block leading-snug text-grafite group-hover:text-indigo-forte">{nome}</span>
+              </span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <section aria-labelledby="titulo-hoje" className="mt-12">
-        <h2 id="titulo-hoje" className="text-2xl font-bold">Para fazer hoje</h2>
-        {pendencias.length === 0 ? (
-          <div className="mt-5">
-            <Vazio titulo={numeros.abertas ? "Tudo em dia" : "Comece pelo primeiro cliente"}>
-              <p>
-                {numeros.abertas
-                  ? "Nenhuma proposta vencendo e nenhum contato esperando cotação."
-                  : "Cadastre o contato e o veículo. Em um minuto você tem os preços na tela."}
-              </p>
-            </Vazio>
-          </div>
-        ) : (
-          <>
-            <ul className="mt-4 divide-y divide-linha border-y border-linha">
-              {pendencias.slice(0, MOSTRADAS).map(({ negociacao: n, motivo }) => {
-                const ultima = n.cotacoes[0];
-                const cotar = motivo === "sem_cotacao" || motivo === "vencida";
-                return (
-                  <li key={n.id} className="grid items-center gap-x-6 gap-y-3 py-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
-                    <div className="min-w-0">
-                      <Link href={`/painel/negociacoes/${n.id}`} className="font-semibold hover:text-indigo-forte">{n.cliente_nome}</Link>
-                      <p className="truncate text-sm text-grafite">{n.marca} {n.modelo}</p>
-                    </div>
-                    <div>
-                      <p className={motivo === "vence_hoje" || motivo === "vencida" ? "font-medium text-perigo" : ""}>
-                        {MOTIVOS[motivo]}
-                        {motivo === "vencendo" && ultima?.valida_ate && `: ${dataBr(ultima.valida_ate)}`}
-                      </p>
-                      <p className="dinheiro text-sm text-grafite">
-                        {ultima?.mensalidade_centavos ? `${reais(ultima.mensalidade_centavos)} por mês` : `Contato de ${dataBr(hojeEmSaoPaulo(new Date(n.criado_em)))}`}
-                      </p>
-                    </div>
-                    <BotaoLink estilo="secundario" href={`/painel/negociacoes/${n.id}${cotar ? "/cotar" : ""}`} className="max-md:justify-self-start md:w-40">
-                      {cotar ? "Cotar agora" : motivo === "sem_envio" ? "Enviar proposta" : "Chamar o cliente"}
-                    </BotaoLink>
-                  </li>
-                );
-              })}
-            </ul>
-            {pendencias.length > MOSTRADAS && (
-              <p className="mt-4 text-grafite">
-                E mais {pendencias.length - MOSTRADAS}.{" "}
-                <Link href="/painel/funil" className="font-semibold text-indigo-forte underline underline-offset-4">Ver todas no funil</Link>
-              </p>
-            )}
-          </>
-        )}
-      </section>
+      <div className="mt-10 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <section aria-labelledby="titulo-hoje">
+          <h2 id="titulo-hoje" className="text-2xl font-bold">Para fazer hoje</h2>
+          {pendencias.length === 0 ? (
+            <div className="mt-5">
+              <Vazio titulo={numeros.abertas ? "Tudo em dia" : "Comece pelo primeiro cliente"}>
+                <p>
+                  {numeros.abertas
+                    ? "Nenhuma proposta vencendo e nenhum contato esperando cotação."
+                    : "Cadastre o contato e o veículo. Em um minuto você tem os preços na tela."}
+                </p>
+              </Vazio>
+            </div>
+          ) : (
+            <>
+              <ul className="mt-4 divide-y divide-linha overflow-clip rounded-cartao border border-linha bg-papel">
+                {pendencias.slice(0, MOSTRADAS).map(({ negociacao: n, motivo }) => {
+                  const ultima = n.cotacoes[0];
+                  const cotar = motivo === "sem_cotacao" || motivo === "vencida";
+                  return (
+                    <li key={n.id} className="grid items-center gap-x-6 gap-y-3 px-5 py-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto]">
+                      <div className="min-w-0">
+                        <Link href={`/painel/negociacoes/${n.id}`} className="font-semibold hover:text-indigo-forte">{n.cliente_nome}</Link>
+                        <p className="truncate text-sm text-grafite">{n.marca} {n.modelo}</p>
+                      </div>
+                      <div>
+                        <p className={motivo === "vence_hoje" || motivo === "vencida" ? "font-medium text-perigo" : ""}>
+                          {MOTIVOS[motivo]}
+                          {motivo === "vencendo" && ultima?.valida_ate && `: ${dataBr(ultima.valida_ate)}`}
+                        </p>
+                        <p className="dinheiro text-sm text-grafite">
+                          {ultima?.mensalidade_centavos ? `${reais(ultima.mensalidade_centavos)} por mês` : `Contato de ${dataBr(hojeEmSaoPaulo(new Date(n.criado_em)))}`}
+                        </p>
+                      </div>
+                      <BotaoLink estilo="secundario" href={`/painel/negociacoes/${n.id}${cotar ? "/cotar" : ""}`} className="max-md:justify-self-start md:w-40">
+                        {cotar ? "Cotar agora" : motivo === "sem_envio" ? "Enviar proposta" : "Chamar o cliente"}
+                      </BotaoLink>
+                    </li>
+                  );
+                })}
+              </ul>
+              {pendencias.length > MOSTRADAS && (
+                <p className="mt-4 text-grafite">
+                  E mais {pendencias.length - MOSTRADAS}.{" "}
+                  <Link href="/painel/funil" className="font-semibold text-indigo-forte underline underline-offset-4">Ver todas no funil</Link>
+                </p>
+              )}
+            </>
+          )}
+        </section>
+
+        <section aria-labelledby="titulo-funil" className="rounded-cartao border border-linha bg-papel p-6">
+          <h2 id="titulo-funil" className="text-xl font-bold">Funil agora</h2>
+          <ul className="mt-4 space-y-5">
+            {etapas.map(({ etapa, quantas, soma }) => (
+              <li key={etapa}>
+                <p className="flex justify-between gap-3 font-medium">
+                  {ETAPAS[etapa]} <span className="dinheiro">{quantas}</span>
+                </p>
+                <div aria-hidden="true" className="mt-1.5 h-2 overflow-clip rounded-full bg-ceu-claro">
+                  <div className="h-full rounded-full bg-indigo" style={{ width: `${(quantas / maior) * 100}%` }} />
+                </div>
+                <p className="dinheiro mt-1 text-sm text-grafite">{soma ? `${reais(soma)} por mês em jogo` : "Sem valores ainda"}</p>
+              </li>
+            ))}
+          </ul>
+          <BotaoLink estilo="secundario" href="/painel/funil" className="mt-6 w-full">Abrir o funil</BotaoLink>
+        </section>
+      </div>
     </Pagina>
   );
 }

@@ -35,7 +35,7 @@ export function CartaoDoPlano({
     >
       <label className="group/escolha relative block cursor-pointer p-6 has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-sol">
         {/* O anel do sol marca o plano escolhido */}
-        <span aria-hidden="true" className={`suave absolute -top-14 -right-14 size-32 rounded-full border-[7px] ${escolhido ? "border-sol" : "border-areia"}`} />
+        <span aria-hidden="true" className={`suave absolute -top-14 -right-14 size-32 rounded-full border-[7px] ${escolhido ? "border-sol" : "border-ceu-claro"}`} />
         <input type="radio" name="plano" checked={escolhido} onChange={aoEscolher} className="sr-only" />
         <span className="block pr-16 font-titulo text-2xl font-bold">{p.nome}</span>
         <span className="mt-1 block pr-16 text-grafite">{p.descricao}</span>
@@ -61,7 +61,7 @@ export function CartaoDoPlano({
               const rivais = p.adicionais.filter((x) => conflitos[a.id]?.includes(x.id)).map((x) => x.nome);
               return (
                 <li key={a.id}>
-                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-campo px-2 py-2 hover:bg-areia">
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-campo px-2 py-2 hover:bg-nevoa">
                     <input type="checkbox" checked={marcados.includes(a.id)} onChange={(e) => aoMarcar(a.id, e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-indigo-forte" />
                     <span className="flex-1">
                       {a.nome}

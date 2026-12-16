@@ -20,6 +20,8 @@ const CUPONS = [
 const semChave = <T,>(objeto: Record<string, T>, chave: string) =>
   Object.fromEntries(Object.entries(objeto).filter(([k]) => k !== chave));
 
+const trazerParaATela = (aviso: HTMLElement | null) => aviso?.scrollIntoView({ block: "center" });
+
 /** Guarda as escolhas e mostra o que o servidor calculou. Nenhum preço é feito aqui. */
 export function Cotador({
   negociacaoId, ajustesIniciais, calculoInicial, bases, podeTrocarBase, categorias, conflitos,
@@ -124,7 +126,7 @@ export function Cotador({
 
       <div className="mt-8 space-y-5">
         {recado && <Aviso tom="atencao">{recado}</Aviso>}
-        {falha && <Aviso tom="perigo">{falha}</Aviso>}
+        {falha && <div ref={trazerParaATela}><Aviso tom="perigo">{falha}</Aviso></div>}
 
         {resultado.status === "erro" && <Aviso tom="perigo" titulo="Não dá para cotar assim">{MENSAGEM_DE_ERRO[resultado.codigo]}</Aviso>}
 

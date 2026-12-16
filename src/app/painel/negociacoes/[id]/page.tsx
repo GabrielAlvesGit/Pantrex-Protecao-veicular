@@ -87,13 +87,13 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
           )}
         </div>
 
-        <aside className="space-y-10">
-          <section aria-labelledby="titulo-veiculo">
+        <aside className="space-y-6">
+          <section aria-labelledby="titulo-veiculo" className="rounded-cartao border border-linha bg-papel p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 id="titulo-veiculo" className="text-xl font-bold">Veículo</h2>
               <BotaoLink estilo="discreto" href={`/painel/negociacoes/${id}/editar`}>Editar dados</BotaoLink>
             </div>
-            <dl className="divide-y divide-linha border-y border-linha">
+            <dl className="divide-y divide-linha border-t border-linha">
               {dadosDoVeiculo.map(([nome, valor]) => (
                 <div key={nome} className="flex justify-between gap-6 py-2.5">
                   <dt className="text-grafite">{nome}</dt>
@@ -103,7 +103,7 @@ export default async function DetalheDaNegociacao({ params, searchParams }: Page
             </dl>
           </section>
 
-          <section aria-labelledby="titulo-historico">
+          <section aria-labelledby="titulo-historico" className="rounded-cartao border border-linha bg-papel p-5">
             <h2 id="titulo-historico" className="mb-3 text-xl font-bold">Histórico</h2>
             <ol className="space-y-4 border-l-2 border-linha pl-5">
               {eventos.map((e) => (

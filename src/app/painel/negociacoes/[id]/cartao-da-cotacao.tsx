@@ -13,7 +13,7 @@ export function CartaoDaCotacao({ cotacao: c, negociacao, atual }: { cotacao: Co
   const vencida = c.valida_ate !== null && c.valida_ate < hoje;
 
   return (
-    <article className={`rounded-cartao border-2 p-6 ${atual ? "border-ceu" : "border-linha"}`}>
+    <article className={`rounded-cartao border-2 bg-papel p-6 ${atual ? "border-ceu" : "border-linha"}`}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div>
           <h3 className="dinheiro font-texto text-lg font-semibold">Nº {numeroDaCotacao(c.numero)}</h3>

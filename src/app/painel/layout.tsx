@@ -8,7 +8,7 @@ export const metadata: Metadata = { robots: { index: false } };
 export default async function LayoutDoPainel({ children }: { children: React.ReactNode }) {
   const perfil = await exigirSessao();
   return (
-    <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-nevoa lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Menu nome={perfil.nome} admin={perfil.papel === "admin"} sair={sair} />
       <main className="min-w-0">{children}</main>
     </div>

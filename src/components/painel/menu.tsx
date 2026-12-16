@@ -5,27 +5,41 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { BotaoLink } from "@/components/ui/botao";
+import { Icone, type NomeDoIcone } from "@/components/ui/icone";
 
-const ITENS = [
-  { href: "/painel", nome: "Início" },
-  { href: "/painel/funil", nome: "Funil" },
-  { href: "/painel/cotacoes", nome: "Cotações" },
+interface Item {
+  href: string;
+  nome: string;
+  icone: NomeDoIcone;
+}
+
+const DO_DIA_A_DIA: Item[] = [
+  { href: "/painel", nome: "Início", icone: "inicio" },
+  { href: "/painel/funil", nome: "Funil", icone: "funil" },
+  { href: "/painel/cotacoes", nome: "Cotações", icone: "cotacoes" },
 ];
-const DO_ADMINISTRADOR = { href: "/painel/config", nome: "Configuração" };
+const DA_CONFIGURACAO: Item[] = [
+  { href: "/painel/config/tabelas", nome: "Tabelas de preços", icone: "tabelas" },
+  { href: "/painel/config/planos", nome: "Planos", icone: "planos" },
+  { href: "/painel/config/adicionais", nome: "Adicionais", icone: "adicionais" },
+  { href: "/painel/config/servicos", nome: "Serviços", icone: "servicos" },
+  { href: "/painel/config/regionais", nome: "Regionais", icone: "regionais" },
+  { href: "/painel/config/bases", nome: "Bases de vendas", icone: "bases" },
+  { href: "/painel/config/usuarios", nome: "Usuários", icone: "usuarios" },
+  { href: "/painel/config/conferencia", nome: "Conferência", icone: "conferencia" },
+];
 
 /** Fixo à esquerda no computador; no celular, uma barra com o menu que abre. */
 export function Menu({ nome, admin, sair }: { nome: string; admin: boolean; sair: () => Promise<void> }) {
-  const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
   const fechar = () => setAberto(false);
-  const atual = (href: string) => (href === "/painel" ? caminho === href : caminho.startsWith(href));
 
   return (
     <header
-      className="cabecalho sticky top-0 z-20 bg-noite text-white print:hidden lg:flex lg:h-dvh lg:flex-col"
+      className="cabecalho sticky top-0 z-20 bg-linear-to-b from-indigo-forte to-indigo-fundo text-white print:hidden lg:flex lg:h-dvh lg:flex-col"
       onKeyDown={(e) => e.key === "Escape" && fechar()}
     >
-      <div className="flex h-16 items-center justify-between px-4 lg:h-auto lg:px-6 lg:pt-8 lg:pb-10">
+      <div className="flex h-16 shrink-0 items-center justify-between px-4 lg:h-auto lg:px-6 lg:py-7">
         <Link href="/painel" aria-label="Pantrex, início do painel" onClick={fechar}>
           <Image src="/marca/logo-claro.svg" alt="" width={137} height={32} priority unoptimized />
         </Link>
@@ -43,35 +57,57 @@ export function Menu({ nome, admin, sair }: { nome: string; admin: boolean; sair
       <div
         id="menu-do-painel"
         data-aberto={aberto || undefined}
-        className="hidden flex-1 flex-col gap-8 border-t border-white/15 px-4 pt-4 pb-6 data-aberto:flex lg:flex lg:border-0 lg:px-4 lg:pt-0"
+        className="hidden min-h-0 flex-1 flex-col border-t border-white/20 px-4 py-4 data-aberto:flex max-lg:max-h-[calc(100dvh-4rem)] lg:flex lg:border-0 lg:pt-0"
       >
-        <BotaoLink href="/painel/negociacoes/nova" onClick={fechar}>
-          Nova negociação
+        <BotaoLink estilo="destaque" href="/painel/negociacoes/nova" onClick={fechar} className="shrink-0">
+          <Icone nome="mais" /> Nova negociação
         </BotaoLink>
-        <nav aria-label="Principal">
-          <ul className="space-y-1">
-            {[...ITENS, ...(admin ? [DO_ADMINISTRADOR] : [])].map(({ href, nome: item }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={fechar}
-                  aria-current={atual(href) ? "page" : undefined}
-                  className="flex min-h-11 items-center rounded-campo px-4 font-medium text-ceu hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white aria-[current=page]:shadow-[inset_3px_0_0_var(--color-sol)]"
-                >
-                  {item}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav aria-label="Principal" className="-mx-1 mt-5 min-h-0 flex-1 overflow-y-auto p-1 [scrollbar-color:rgb(255_255_255/0.35)_transparent] scrollbar-thin">
+          <Itens itens={DO_DIA_A_DIA} aoClicar={fechar} />
+          {admin && (
+            <>
+              <h2 id="menu-configuracao" className="mt-6 mb-1.5 px-3 font-texto text-sm font-semibold text-white/85">Configuração</h2>
+              <Itens itens={DA_CONFIGURACAO} aoClicar={fechar} rotuladoPor="menu-configuracao" />
+            </>
+          )}
         </nav>
-        <form action={sair} className="mt-auto flex items-center justify-between gap-3 border-t border-white/15 px-2 pt-5">
-          <p className="min-w-0 truncate">
-            {nome}
-            <span className="block text-sm text-ceu">{admin ? "Administrador" : "Vendedor"}</span>
+        <form action={sair} className="mt-3 flex shrink-0 items-center gap-3 border-t border-white/20 px-1 pt-4">
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15 font-titulo font-bold">{iniciais(nome)}</span>
+          <p className="min-w-0 flex-1 truncate leading-tight">
+            <strong className="font-semibold">{nome}</strong>
+            <span className="block text-sm text-white/85">{admin ? "Administrador" : "Vendedor"}</span>
           </p>
-          <button className="min-h-11 cursor-pointer rounded-full px-3 font-semibold text-ceu hover:text-white">Sair</button>
+          <button aria-label="Sair" title="Sair" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-white/15">
+            <Icone nome="sair" />
+          </button>
         </form>
       </div>
     </header>
   );
+}
+
+function Itens({ itens, aoClicar, rotuladoPor }: { itens: Item[]; aoClicar: () => void; rotuladoPor?: string }) {
+  const caminho = usePathname();
+  return (
+    <ul aria-labelledby={rotuladoPor} className="space-y-0.5">
+      {itens.map(({ href, nome, icone }) => (
+        <li key={href}>
+          <Link
+            href={href}
+            onClick={aoClicar}
+            aria-current={(href === "/painel" ? caminho === href : caminho.startsWith(href)) ? "page" : undefined}
+            className="flex min-h-11 items-center gap-3 rounded-campo px-3 font-medium hover:bg-white/12 aria-[current=page]:bg-papel aria-[current=page]:font-semibold aria-[current=page]:text-indigo-fundo"
+          >
+            <Icone nome={icone} />
+            {nome}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function iniciais(nome: string): string {
+  const partes = nome.trim().split(/\s+/);
+  return [partes[0], partes.length > 1 ? partes.at(-1) : ""].map((p) => p?.[0] ?? "").join("").toUpperCase();
 }
