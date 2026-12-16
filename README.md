@@ -4,8 +4,6 @@ Motor de cotações de proteção veicular: o vendedor cadastra o cliente e o ve
 
 **Versão publicada:** [pantrex.vercel.app](https://pantrex.vercel.app)
 
-![Comparação dos planos na tela de cotação](docs/imagens/2-planos.png)
-
 | Documento | Para quê |
 | --- | --- |
 | [Como fazer uma cotação](docs/manual-como-cotar.md) | O passo a passo do vendedor, com imagens. Também em [PDF](docs/manual-como-cotar.pdf) |
