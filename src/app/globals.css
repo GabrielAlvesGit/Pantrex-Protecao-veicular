@@ -96,7 +96,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* O sol como estrada, na página inicial, com o mesmo visual esfumado do amanhecer. O carro chega girando com a curva. */
+/* A capa abre com o céu ampliado na tela toda. Ele encolhe até o sol encaixar embaixo, e aí o carro chega. */
+@utility cena {
+  transform-origin: 60% 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: encaixe 1.3s cubic-bezier(0.6, 0, 0.15, 1);
+  }
+}
+
+/* Quem gira é a volta inteira, em torno do centro do sol: o carro acompanha a curva */
+@utility volta {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: chegada 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1.1s backwards;
+  }
+}
+
+/* O sol como estrada, na página inicial, com o mesmo visual esfumado do amanhecer. */
 @utility horizonte {
   position: absolute;
   top: calc(100% - 11rem);
@@ -125,14 +141,16 @@
     top: calc(100% - 15rem);
     left: 72%;
   }
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    animation: chegada 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+@keyframes encaixe {
+  from {
+    transform: scale(3.4);
   }
 }
 
 @keyframes chegada {
   from {
-    transform: rotate(-32deg);
+    transform: rotate(-75deg);
   }
 }
