@@ -46,10 +46,9 @@ async function comSessao(pedido: NextRequest) {
   destino.pathname = "/entrar";
   destino.search = "";
   destino.searchParams.set("volta", pedido.nextUrl.pathname + pedido.nextUrl.search);
+  // O cookie vencido fica até o próximo login: se uma busca em segundo plano o apagasse, o motivo se perderia
   if (tinhaSessao) destino.searchParams.set("motivo", "sessao");
-  const saida = NextResponse.redirect(destino);
-  for (const cookie of resposta.cookies.getAll()) saida.cookies.set(cookie);
-  return saida;
+  return NextResponse.redirect(destino);
 }
 
 export const config = { matcher: ["/painel/:path*", "/entrar", "/p/:path*", "/api/:path*"] };
