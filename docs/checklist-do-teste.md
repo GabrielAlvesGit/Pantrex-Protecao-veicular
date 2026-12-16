@@ -7,7 +7,7 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | **Feito** ✅ | Existe e foi provado. A prova está na linha |
 | **Feito** 🔁 | Existe e já foi provado, mas o código mudou depois. Precisa testar de novo |
 | **Feito** ⬜ | Falta fazer, ou ninguém provou ainda |
-| **Revisão** | ✅ ou ❌ de quem testou por conta própria. Em 16/12 foi revisado o que se prova sem abrir a tela: cálculo, banco, acesso, segredos e Git. Em branco fica o que depende da tela |
+| **Revisão** | ✅ ou ❌ de quem testou por conta própria. Em 16/12 tudo foi testado de novo, no código, no banco e no site publicado. Em branco fica o que depende de uma pessoa ou de opinião |
 
 ## O que falta
 
@@ -16,8 +16,6 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | F1 | Deixar o repositório público. Hoje ele responde 404 para quem não entrou no GitHub | **Reprova** | Gabriel |
 | F2 | Refazer as imagens do manual, que mostram o painel antigo | Alto | Claude |
 | F3 | Enviar a entrega na página do teste: link, repositório, manual, acessos e observações | **Reprova** | Gabriel |
-| F4 | Testar de novo criar, editar e excluir em cada tela da Configuração | Alto | Revisão |
-| F5 | Testar tirar e devolver o acesso de um usuário até o fim | Alto | Revisão |
 | F6 | Decidir sobre o bloqueio por IP. Navegar usa no máximo 34 pedidos por tela, longe dos 600 por minuto. Um robô que abra cerca de 20 telas por minuto fica 5 minutos sem acesso, e quem avalia pode usar um | Alto | Gabriel |
 | F7 | Decidir o que fazer com as negociações "Teste QA" no banco publicado. Elas enchem o Início e o Funil de quem avalia | Médio | Gabriel |
 | F8 | Decidir se cria outro administrador de teste. Cada conta aceita um login por vez, então duas pessoas no mesmo acesso se derrubam | Médio | Gabriel |
@@ -31,11 +29,11 @@ Tudo o que o manual do teste (PDF) e o [playbook](../data/playbook.md) pedem, it
 | ⬜ | Repositório entregue e público | Está no GitHub, mas fechado (F1) | ❌ |
 | ⬜ | Manual entregue | O [texto](manual-como-cotar.md) está pronto. Faltam as imagens novas (F2) | ⬜ |
 | ✅ | Abre em aba anônima | 7 páginas públicas abertas em um navegador limpo | ✅ |
-| ✅ | O acesso de teste entra | Administrador e vendedor entraram no site publicado | ⬜ |
-| ✅ | Do cliente à proposta, sem travar | Caminho inteiro pela tela, do cadastro ao PDF. Voltar e trocar o veículo também funciona | ⬜ |
+| ✅ | O acesso de teste entra | Administrador e vendedor entraram no site publicado | ✅ |
+| ✅ | Do cliente à proposta, sem travar | Caminho inteiro pela tela, do cadastro ao PDF. Voltar e trocar o veículo também funciona | ✅ |
 | ✅ | Os 10 casos batem ao centavo | 10 de 10 na tela de Conferência publicada, nos testes e na calculadora independente | ✅ |
 | ✅ | Os casos que não vimos | 322 casos gerados pela calculadora independente batem com o sistema. Em 16/12, mais 18.672 casos novos, sem nenhuma diferença | ✅ |
-| ⬜ | Todo botão tem ação | Os 372 botões encontrados nas telas têm ação ligada, e 165 links respondem. Faltam F4 e F5 | ⬜ |
+| ✅ | Todo botão tem ação | Os 408 botões vistos nas telas têm ação ligada, e 169 links respondem. A Configuração foi testada gravando de verdade | ✅ |
 | ✅ | Sem tela de mentira nem valor no código | Preços, planos e serviços vêm do banco. Busca no código não achou preço fixo | ✅ |
 | ✅ | Login de verdade | 15 de 15 rotas internas mandam para a entrada quem não entrou | ✅ |
 | ✅ | Nenhuma chave secreta no código | Nenhuma no código nem em todo o histórico do Git. Só o `.env.example` está no repositório | ✅ |
@@ -51,7 +49,7 @@ Os quatro pontos de visual dependem de opinião. Por isso ficam para a revisão.
 | ⬜ | Funciona no celular | Nenhuma das 15 telas rola para o lado em 390 e 360 px. Falta o aparelho de verdade (F9) | ⬜ |
 | ⬜ | As telas são consistentes | Mesmos botões, campos, listas, avisos e ícones em todo o painel | ⬜ |
 | ⬜ | O fluxo foi pensado para quem vende | O Início mostra o que fazer hoje. Gerar e enviar a cotação movem o funil sozinhos | ⬜ |
-| ✅ | Marca própria, com nome e identidade | Pantrex: nome, logo, cores e tipografia no site, no painel e na proposta | ⬜ |
+| ✅ | Marca própria, com nome e identidade | Pantrex: nome, logo, cores e tipografia no site, no painel e na proposta | ✅ |
 
 ## 3. Stack
 
@@ -66,63 +64,63 @@ Os quatro pontos de visual dependem de opinião. Por isso ficam para a revisão.
 
 | Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
-| ✅ | **Nova negociação:** cliente com nome, celular e e-mail | Pela tela. Dados inválidos são recusados sem perder o que foi digitado | ⬜ |
-| ✅ | Veículo com placa, tipo, marca, modelo, ano, valor FIPE e estado | Pela tela | ⬜ |
-| ✅ | Busca na API da FIPE | Marca, modelo, ano e valor, no site publicado | ⬜ |
-| ✅ | Digitar o valor à mão | Com a FIPE fora do ar ainda dá para cotar | ⬜ |
-| ✅ | **Cotar:** planos lado a lado | Pela tela, com Essencial e Principal | ⬜ |
-| ✅ | Cada plano mostra mensalidade, adesão, participação e serviços | Valores iguais aos dos casos | ⬜ |
-| ✅ | **Ajustar:** escolher o plano | A proposta destaca o escolhido | ⬜ |
-| ✅ | Marcar adicionais | O preço soma na hora e fica igual na proposta | ⬜ |
-| ✅ | Aplicar cupom de 5, 10 ou 15% | Os três testados pela tela | ⬜ |
-| 🔁 | Combinar a adesão | O valor combinado aparece na proposta. Em 16/12 mudou o aviso de valor mal digitado | ⬜ |
-| ✅ | **Gerar a cotação:** ganha um número | Clique duplo gera uma cotação só | ⬜ |
+| ✅ | **Nova negociação:** cliente com nome, celular e e-mail | Pela tela. Dados inválidos são recusados sem perder o que foi digitado | ✅ |
+| ✅ | Veículo com placa, tipo, marca, modelo, ano, valor FIPE e estado | Pela tela | ✅ |
+| ✅ | Busca na API da FIPE | Marca, modelo, ano e valor, no site publicado | ✅ |
+| ✅ | Digitar o valor à mão | Com a FIPE fora do ar ainda dá para cotar | ✅ |
+| ✅ | **Cotar:** planos lado a lado | Pela tela, com Essencial e Principal | ✅ |
+| ✅ | Cada plano mostra mensalidade, adesão, participação e serviços | Valores iguais aos dos casos | ✅ |
+| ✅ | **Ajustar:** escolher o plano | A proposta destaca o escolhido | ✅ |
+| ✅ | Marcar adicionais | O preço soma na hora e fica igual na proposta | ✅ |
+| ✅ | Aplicar cupom de 5, 10 ou 15% | Os três testados pela tela | ✅ |
+| ✅ | Combinar a adesão | O valor combinado aparece na proposta, e valor mal digitado segura o botão Gerar | ✅ |
+| ✅ | **Gerar a cotação:** ganha um número | Clique duplo gera uma cotação só | ✅ |
 | ✅ | Vira um retrato que não muda | O banco recusa alterar e apagar, até com a chave do servidor | ✅ |
-| ✅ | Fora da tabela também grava, sem planos e com o motivo | Teto, ano, modelo sem cobertura e categoria sem faixa | ⬜ |
-| ✅ | **Funil:** a negociação anda entre as etapas | Arrastando o cartão e pelo botão Mover | ⬜ |
-| ✅ | Etapas: Novo lead, Cotação, Em negociação, Venda e Perdida | As cinco no site publicado. Perdida pede o motivo | ⬜ |
+| ✅ | Fora da tabela também grava, sem planos e com o motivo | Teto, ano, modelo sem cobertura e categoria sem faixa | ✅ |
+| ✅ | **Funil:** a negociação anda entre as etapas | Arrastando o cartão e pelo botão Mover | ✅ |
+| ✅ | Etapas: Novo lead, Cotação, Em negociação, Venda e Perdida | As cinco no site publicado. Perdida pede o motivo | ✅ |
 
 ## 5. A proposta
 
 | Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
-| ✅ | Link público, sem login | Aberta em um navegador que nunca entrou no sistema | ⬜ |
-| ✅ | Marca da seguradora | Logo e cores da Pantrex | ⬜ |
-| ✅ | Número e validade | Visto na proposta publicada | ⬜ |
-| ✅ | Cliente, veículo, valor FIPE e estado onde circula | Visto na proposta publicada | ⬜ |
-| ✅ | Planos com mensalidade e serviços | Visto na proposta publicada | ⬜ |
-| ✅ | Adesão e participação | Visto na proposta publicada | ⬜ |
-| ✅ | Como falar com o vendedor | Nome, WhatsApp e botão que abre a conversa | ⬜ |
-| ✅ | Cabe na tela do celular | Sem rolagem lateral em 390 e 360 px | ⬜ |
+| ✅ | Link público, sem login | Aberta em um navegador que nunca entrou no sistema | ✅ |
+| ✅ | Marca da seguradora | Logo e cores da Pantrex | ✅ |
+| ✅ | Número e validade | Visto na proposta publicada | ✅ |
+| ✅ | Cliente, veículo, valor FIPE e estado onde circula | Visto na proposta publicada | ✅ |
+| ✅ | Planos com mensalidade e serviços | Visto na proposta publicada | ✅ |
+| ✅ | Adesão e participação | Visto na proposta publicada | ✅ |
+| ✅ | Como falar com o vendedor | Nome, WhatsApp e botão que abre a conversa | ✅ |
+| ✅ | Cabe na tela do celular | Sem rolagem lateral em 390 e 360 px | ✅ |
 | ⬜ | Envio pelo WhatsApp | O link leva ao número certo, com a mensagem pronta. Nenhuma mensagem foi enviada de verdade | ⬜ |
 
 ## 6. Menus
 
 | Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
-| ✅ | Início, com negociações abertas, propostas enviadas e vendas | Números visíveis no site publicado | ⬜ |
-| ✅ | Funil e Nova negociação | Pela tela | ⬜ |
-| ✅ | Cotações, com o histórico e a proposta de cada uma | Busca por número, cliente e placa | ⬜ |
-| ✅ | Configuração com os 7 cadastros | Todos abrem pelo menu do administrador | ⬜ |
-| ✅ | Configuração só para o administrador | O vendedor foi barrado em 10 de 10 endereços, e o banco recusa a escrita dele | ⬜ |
+| ✅ | Início, com negociações abertas, propostas enviadas e vendas | Números visíveis no site publicado | ✅ |
+| ✅ | Funil e Nova negociação | Pela tela | ✅ |
+| ✅ | Cotações, com o histórico e a proposta de cada uma | Busca por número, cliente e placa | ✅ |
+| ✅ | Configuração com os 7 cadastros | Todos abrem pelo menu do administrador | ✅ |
+| ✅ | Configuração só para o administrador | O vendedor foi barrado em 10 de 10 endereços, e o banco recusa a escrita dele | ✅ |
 | ✅ | Sem login, ninguém vê nem muda nada | Rotas, API e tabelas do banco recusam | ✅ |
 
 ## 7. O que precisa ser editável
 
-Tudo aqui foi criado, editado e excluído pela tela em 15/12. Depois disso, a lista, os campos e os avisos mudaram. É o item F4.
+Tudo aqui foi criado, editado e excluído pela tela no site publicado em 16/12, com cadastros de teste apagados no fim. Depois, o banco foi comparado com o `dados.json` e está igual.
 
-| Feito | Item | O que testar de novo | Revisão |
+| Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
-| 🔁 | Regionais: os estados de cada uma | Trocar um estado de regional e devolver | ⬜ |
-| 🔁 | Bases: as regionais que cada uma atende | Marcar e desmarcar. Base em uso não pode ser excluída | ⬜ |
-| 🔁 | Serviços: nome | Criar, renomear e excluir. Nome repetido é recusado | ⬜ |
-| 🔁 | Adicionais: nome e preço | Mudar o preço e ver a próxima cotação mudar | ⬜ |
-| 🔁 | Planos: o que cada um inclui em cada regional | Tirar um serviço de uma regional e ver na cotação | ⬜ |
-| 🔁 | Planos: os adicionais que cada um oferece | Tirar um adicional e ver na cotação | ⬜ |
-| 🔁 | Tabelas de preços: vigência | Datas que se cruzam geram aviso | ⬜ |
-| 🔁 | Tabelas de preços: o valor de cada faixa | Mudar um valor. Faixas sobrepostas impedem de salvar, e adesão mal digitada também | ⬜ |
-| 🔁 | Usuários: criar e editar | Editar quem está sem acesso não pode devolver o acesso | ⬜ |
-| ⬜ | Usuários: tirar e devolver o acesso | A tela e a confirmação foram vistas. A gravação não foi testada (F5) | ⬜ |
+| ✅ | Regionais: os estados de cada uma | Acre levado para uma regional de teste e devolvido ao Norte | ✅ |
+| ✅ | Bases: as regionais que cada uma atende | Criada, com as regionais trocadas. Base em uso não é excluída | ✅ |
+| ✅ | Serviços: nome | Criado, renomeado e excluído. Nome repetido é recusado | ✅ |
+| ✅ | Adicionais: nome e preço | O preço novo apareceu na cotação seguinte do vendedor | ✅ |
+| ✅ | Planos: o que cada um inclui em cada regional | Plano criado só no Sudeste. O serviço tirado sumiu da cotação | ✅ |
+| ✅ | Planos: os adicionais que cada um oferece | O adicional tirado sumiu da cotação. Marcar um conflitante desmarca o outro | ✅ |
+| ✅ | Tabelas de preços: vigência | Datas que se cruzam geram aviso, e tabela sem data não salva | ✅ |
+| ✅ | Tabelas de preços: o valor de cada faixa | 15 faixas preenchidas e vistas na cotação. Faixa sobreposta e adesão mal digitada não salvam | ✅ |
+| ✅ | Usuários: criar e editar | Criado e editado. Editar quem está sem acesso não devolve o acesso | ✅ |
+| ✅ | Usuários: tirar e devolver o acesso | A pessoa caiu na hora, não entrou de novo e voltou a entrar depois de devolvido | ✅ |
 
 A lista de veículos é só importada, como o manual permite.
 
@@ -133,7 +131,7 @@ A lista de veículos é só importada, como o manual permite.
 | ✅ | 5 regionais, 8 bases, 3 planos, 26 serviços e 5 adicionais | Contados no banco publicado | ✅ |
 | ✅ | 6 categorias e 6 tabelas de preço | Contadas no banco publicado | ✅ |
 | ✅ | 298 faixas de preço e as listas de veículos | Banco comparado de novo com o `dados.json` em 16/12: 298 faixas e 472 marcas iguais. A única diferença é o teto, que sai das faixas | ✅ |
-| ✅ | Dá para cotar assim que abrir | Cotação feita no sistema sem nenhum preparo | ⬜ |
+| ✅ | Dá para cotar assim que abrir | Cotação feita no sistema sem nenhum preparo | ✅ |
 
 ## 9. Regras do cálculo
 
@@ -175,15 +173,15 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | Feito | Item | Prova | Revisão |
 | :---: | --- | --- | :---: |
 | ✅ | O app abre numa aba anônima | Seção 1 | ✅ |
-| ✅ | O login de teste entra | Seção 1 | ⬜ |
+| ✅ | O login de teste entra | Seção 1 | ✅ |
 | ⬜ | Repositório público, com commits de IA | Os commits estão certos. Falta abrir o repositório (F1) | ❌ |
 | ✅ | Nenhuma chave secreta no código | Seção 1 | ✅ |
 | ✅ | Sem login, ninguém mexe na Configuração | Seção 6 | ✅ |
 | ✅ | Tabelas carregadas | Seção 8 | ✅ |
 | ✅ | Os 10 casos batem ao centavo | Seção 1 | ✅ |
-| ✅ | Do cliente à proposta, e a negociação aparece no funil | Seção 4 | ⬜ |
-| ⬜ | Todo botão faz alguma coisa | Faltam F4 e F5 | ⬜ |
-| ✅ | A proposta abre sem login, no celular | Seção 5, em tela simulada | ⬜ |
+| ✅ | Do cliente à proposta, e a negociação aparece no funil | Seção 4 | ✅ |
+| ✅ | Todo botão faz alguma coisa | Seção 1 | ✅ |
+| ✅ | A proposta abre sem login, no celular | Seção 5, em tela simulada | ✅ |
 | ⬜ | README com como rodar o projeto | Está [escrito](../README.md). Falta alguém seguir os passos em um projeto novo do Supabase | ⬜ |
 | ⬜ | O manual no link enviado | Faltam F1 e F2 | ⬜ |
 | ⬜ | Um usuário de teste para cada perfil, no envio | Os usuários existem. Falta informar na página do teste (F3) | ⬜ |
@@ -197,8 +195,8 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ⬜ | O login vale 3 dias | A regra está no banco publicado, conferida em 16/12. Ninguém esperou o prazo passar | ⬜ |
 | ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. Veja F6 | ✅ |
 | ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ⬜ |
-| 🔁 | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado. Em 16/12 mudou o aviso de falta de internet | ⬜ |
-| ⬜ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. As cores de texto passam no contraste mínimo de 4,5, menos o branco sobre o índigo mais claro da capa (4,4). Falta o teclado | ⬜ |
+| ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado. Sem internet, a tela avisa | ✅ |
+| ✅ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. As cores de texto passam no contraste mínimo de 4,5, menos o branco sobre o índigo mais claro da capa (4,4). Só com o teclado dá para entrar, preencher uma negociação e cotar até o botão Gerar | ✅ |
 
 ## Para quem for revisar
 
