@@ -86,12 +86,5 @@ const DO_ADMINISTRADOR: Tela[] = [
 const TODAS = [...DO_VENDEDOR, ...DO_ADMINISTRADOR];
 
 export function TutorialDoPainel({ admin }: { admin: boolean }) {
-  return (
-    <Tutorial
-      telas={admin ? TODAS : DO_VENDEDOR}
-      chave={admin ? "administrador" : "vendedor"}
-      convite="Conheça o sistema em um minuto. Depois, o botão Tutorial fica em cada tela."
-      className="top-20 lg:top-5"
-    />
-  );
+  return <Tutorial telas={admin ? TODAS : DO_VENDEDOR} chave={admin ? "administrador" : "vendedor"} />;
 }

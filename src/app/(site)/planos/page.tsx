@@ -25,7 +25,7 @@ export default async function Planos() {
         O que cada um inclui. O preço sai na cotação, porque depende do valor FIPE e do estado onde o veículo circula.
       </TituloDaPagina>
 
-      <section data-tutorial="comparar" aria-labelledby="titulo-comparar" className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+      <section aria-labelledby="titulo-comparar" className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <h2 id="titulo-comparar" className="text-4xl font-bold text-balance">O que muda de um para o outro</h2>
         <p className="mt-4 max-w-xl text-lg text-grafite">
           {emTodos.size} serviços são iguais em todos. Estes são os que fazem a diferença na hora de escolher.

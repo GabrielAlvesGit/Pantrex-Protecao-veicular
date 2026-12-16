@@ -48,7 +48,6 @@ export function Cabecalho() {
             <li>
               <Link
                 href="/painel"
-                data-tutorial="entrar"
                 className="flex min-h-11 items-center rounded-full border border-current px-6 font-semibold hover:bg-white hover:text-noite group-data-solido/cabecalho:hover:border-noite group-data-solido/cabecalho:hover:bg-noite group-data-solido/cabecalho:hover:text-white"
               >
                 Entrar

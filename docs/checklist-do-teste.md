@@ -196,7 +196,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 | ✅ | Um login por conta: entrar em outro aparelho derruba o anterior | Dois navegadores com a mesma conta | ⬜ |
 | ⬜ | O login vale 3 dias | A regra está no banco. Ninguém esperou o prazo passar | ⬜ |
 | ✅ | Bloqueio por IP | O site publicado barrou um teste rápido demais. Veja F6 | ⬜ |
-| ✅ | Tutorial na primeira visita e em cada tela | Percorrido até o fim no site, como administrador e como vendedor | ⬜ |
+| ✅ | Tutorial no primeiro login e em cada tela | Percorrido até o fim como administrador e como vendedor | ⬜ |
 | ✅ | Conferência: cole outros casos e veja a diferença | Um caso com 1 centavo a mais foi apontado | ⬜ |
 | ⬜ | Uso só pelo teclado e contraste das cores | Todo campo das telas visitadas tem rótulo. Falta o resto | ⬜ |
 
@@ -206,6 +206,7 @@ Onde está a prova: **casos** são os 10 do teste, **amostra** são os 322 da ca
 - **Não confie na coluna Feito.** Teste de novo e anote o que viu.
 - **O banco é um só, o publicado.** Rodar na máquina também grava nele. Não apague nem mude preços sem o Gabriel autorizar, e desfaça o que criar.
 - **Vá devagar no site publicado.** Mais de 600 pedidos por minuto bloqueiam o seu IP por 5 minutos.
+- **O tutorial abre sozinho no primeiro login** de cada navegador. Aperte Esc ou toque em Pular para sair.
 - **Use uma conta por vez.** Os testes automáticos também entram com os usuários de teste e derrubam quem estiver usando.
 
 | Comando | O que confere |

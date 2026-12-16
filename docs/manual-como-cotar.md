@@ -2,7 +2,7 @@
 
 Do primeiro contato à proposta no WhatsApp, em cinco passos. Entre em [pantrex.vercel.app/entrar](https://pantrex.vercel.app/entrar) com o e-mail e a senha que o administrador criou para você.
 
-Na primeira vez, o sistema oferece um tutorial de um minuto. Depois, o botão **Tutorial** de cada tela explica só ela ou tudo de novo.
+No primeiro login, um tutorial de um minuto mostra o sistema, e dá para pular. Depois, o botão **Tutorial** de cada tela explica só ela ou tudo de novo.
 
 ## 1. Cadastre o cliente e o veículo
 

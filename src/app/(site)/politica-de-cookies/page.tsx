@@ -23,9 +23,9 @@ const CATEGORIAS = [
   },
   {
     titulo: "Tutorial já visto",
-    status: "Quando você começa ou pula o tutorial",
+    status: "Só para quem entra no sistema",
     texto:
-      "O navegador guarda só que você já viu, para o convite não aparecer em toda visita. A informação fica no seu aparelho e não é enviada para ninguém.",
+      "O navegador guarda que você já viu o tutorial do painel, para ele não abrir em todo login. A informação fica no seu aparelho e não é enviada para ninguém.",
   },
 ];
 

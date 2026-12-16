@@ -49,8 +49,8 @@ O que o sistema precisa ter, tirado do manual do teste e do [playbook](../data/p
   - Prova: números do Início iguais à contagem do funil.
 
 ### Ajuda
-- [x] **RF27** Tutorial na primeira visita, no site e no painel, que dá para pular. Depois, cada tela tem o botão Tutorial, para ver só aquela tela ou tudo.
-  - Prova: pela tela, sem login, como administrador e como vendedor, no computador e em 390 px. Pular e concluir não deixam o convite voltar.
+- [x] **RF27** Tutorial que abre sozinho no primeiro login e dá para pular. Depois, cada tela tem o botão Tutorial, para ver só aquela tela ou tudo.
+  - Prova: pela tela, como administrador e como vendedor, no computador e em 390 px. Depois de pular ou concluir, ele não abre mais sozinho.
 
 ### Configuração (só administrador)
 - [x] **RF17** Regionais e os estados de cada uma.

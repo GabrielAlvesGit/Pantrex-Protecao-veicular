@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from "react";
 import { Botao } from "./botao";
 import { Dialogo } from "./dialogo";
 import { Icone } from "./icone";
@@ -45,7 +45,7 @@ function jaViu(chave: string): boolean {
   try {
     return window.localStorage.getItem(`${VISTO}-${chave}`) === "visto";
   } catch {
-    return true; // Sem onde guardar, o convite voltaria em toda página
+    return true; // Sem onde guardar, ele abriria de novo em toda visita
   }
 }
 
@@ -56,49 +56,34 @@ function marcarVisto(chave: string) {
 }
 
 /**
- * Convida na primeira visita e mostra o passo a passo por cima da página.
- * `chave`: cada público tem o seu tutorial e vê o convite uma vez por navegador.
+ * Passo a passo por cima da página. Abre sozinho na primeira visita à tela inicial, e depois pelo <BotaoDoTutorial>.
+ * `chave`: cada público tem o seu, que abre sozinho uma vez por navegador.
  */
-export function Tutorial({ telas, chave, convite, className }: { telas: Tela[]; chave: string; convite: string; className: string }) {
+export function Tutorial({ telas, chave }: { telas: Tela[]; chave: string }) {
   const caminho = usePathname();
   const router = useRouter();
   const agora = useSyncExternalStore(ouvir, () => estado, () => FECHADO);
-  const visto = useSyncExternalStore(ouvir, () => jaViu(chave), () => true);
   const desta = telas.find((t) => t.em.test(caminho));
 
   const ir = (itens: Item[], i: number) => {
     const { rota } = itens[i]!;
-    marcarVisto(chave);
     trocar({ fase: "rodando", itens, i });
     if (rota && rota !== caminho) router.push(rota);
   };
   const completo = () => ir(emItens(telas.filter((t) => t.rota)), 0);
   const soEsta = () => desta && ir(emItens([{ ...desta, rota: undefined }]), 0);
-  const pular = () => {
+
+  const abrirNaPrimeiraVez = useEffectEvent(() => {
+    if (caminho !== telas[0]?.rota || jaViu(chave)) return;
     marcarVisto(chave);
-    fechar();
-  };
+    completo();
+  });
+  useEffect(() => abrirNaPrimeiraVez(), [caminho]);
 
   if (agora.fase === "rodando") return <Passo itens={agora.itens} i={agora.i} ir={ir} />;
 
   return (
     <>
-      {!visto && desta && agora.fase === "fechado" && (
-        <section
-          aria-label="Convite para o tutorial"
-          className={`tutorial-chega fixed inset-x-4 z-40 mx-auto flex max-w-2xl flex-wrap items-center gap-x-5 gap-y-3 rounded-cartao border border-linha bg-papel p-4 text-noite shadow-[0_16px_40px_rgb(22_25_41/0.22)] sm:flex-nowrap print:hidden ${className}`}
-        >
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ceu-claro text-indigo-forte max-sm:hidden"><Icone nome="ajuda" /></span>
-          <p className="min-w-0 flex-1 basis-60">
-            <strong className="block font-semibold">Primeira vez por aqui?</strong>
-            <span className="text-grafite">{convite}</span>
-          </p>
-          <div className="flex shrink-0 items-center gap-2 max-sm:w-full max-sm:justify-end">
-            <Botao estilo="discreto" onClick={pular} className="px-3">Pular</Botao>
-            <Botao onClick={completo}>Começar</Botao>
-          </div>
-        </section>
-      )}
       <Dialogo aberto={agora.fase === "escolhendo"} titulo="Tutorial" aoFechar={() => estado.fase === "escolhendo" && fechar()}>
         <div className="grid gap-3">
           {desta && <Opcao titulo="Começar por esta tela" texto={`${desta.nome}, ${emPassos(desta.passos.length)}.`} aoEscolher={soEsta} />}

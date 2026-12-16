@@ -55,8 +55,8 @@ export function Cookies() {
         >
           <h2 className="font-titulo text-lg font-bold">Cookies</h2>
           <p className="mt-2 text-sm leading-relaxed text-grafite">
-            Usamos só o necessário: manter o login de quem trabalha aqui e, se você aceitar, lembrar desta escolha. Também
-            guardamos se você já viu o tutorial. Nada acompanha a sua navegação.{" "}
+            Usamos só o necessário: manter o login e o tutorial de quem trabalha aqui e, se você aceitar, lembrar desta escolha. Nada
+            acompanha a sua navegação.{" "}
             <Link href="/politica-de-cookies" className="font-semibold text-indigo-forte underline underline-offset-4">
               Política de cookies
             </Link>
