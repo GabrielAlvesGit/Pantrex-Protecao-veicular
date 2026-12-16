@@ -99,10 +99,11 @@ Cada vídeo tem cerca de 2 minutos, com voz e legenda. Clique na imagem para ass
 
 Ensina quem vende a usar o sistema: entrar, cadastrar o cliente e o veículo, comparar os planos, dar desconto, gerar a cotação, enviar a proposta pelo WhatsApp e acompanhar no funil.
 
-[![Assistir ao vídeo do vendedor](docs/imagens/video-vendedor.jpg)](https://pantrex.vercel.app/videos/vendedor.mp4)
+https://github.com/user-attachments/assets/afc12ce8-d529-49e7-a9bf-b4016a0fc39e
 
 ### Vídeo para o administrador
 
 Ensina o administrador a cuidar do sistema: ver as negociações da equipe, mudar os preços, montar os planos, criar e tirar acessos e conferir o cálculo.
 
-[![Assistir ao vídeo do administrador](docs/imagens/video-administrador.jpg)](https://pantrex.vercel.app/videos/administrador.mp4)
+https://github.com/user-attachments/assets/5fa62e6d-354e-4b23-88f5-48d26d40868f
+
